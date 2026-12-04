@@ -97,16 +97,37 @@ textarea{width:100%;min-height:150px;font:14px/1.4 ui-monospace,Menlo,Consolas,m
 "use strict";
 const KEY="workout-app-v1";
 // rep ranges: c = heavy compound, i = isolation
-const EX={"Deadlift":"c","Pendulum Squat":"c","Incline Bench Press":"c","Bent-Over Row":"c","Machine Chest Press":"c","Lat Pulldown":"c","DB Overhead Press":"c","Leg Press":"c","Seated Cable Row":"i","Cable Chest Fly":"i","Cable Lateral Raise":"i","Bayesian Cable Curl":"i","Cable Curl":"i","Tricep Pushdown":"i","Seated Hamstring Curl":"i","Leg Extension":"i","Seated Calf Raise":"i","Weighted Ab Crunch":"i","Hanging Leg Raise":"i"};
-const fresh=()=>({v:1,phase:"restart",phaseStart:"",lastDeload:"",cfg:{c:[6,10],i:[10,15],restC:180,restI:90,step:5},
- templates:{
-  "Monday":["Deadlift","Incline Bench Press","Lat Pulldown","Leg Extension","Seated Hamstring Curl","Cable Lateral Raise"],
-  "Wednesday":["Pendulum Squat","Bent-Over Row","DB Overhead Press","Cable Curl","Tricep Pushdown","Hanging Leg Raise"],
-  "Friday":["Leg Press","Machine Chest Press","Seated Cable Row","Leg Extension","Seated Hamstring Curl","Cable Chest Fly","Seated Calf Raise"],
-  "Upper":["Incline Bench Press","Bent-Over Row","Machine Chest Press","Lat Pulldown","DB Overhead Press","Cable Lateral Raise","Cable Curl","Tricep Pushdown"],
-  "Lower":["Deadlift","Pendulum Squat","Leg Press","Seated Hamstring Curl","Leg Extension","Seated Calf Raise","Weighted Ab Crunch"]},
+const EX={"Deadlift":"s","Barbell Back Squat":"s","Barbell Bench Press":"s","Incline DB Press":"c","Chest Dip":"c","Hip Thrust":"c","Face Pull":"i","Pendulum Squat":"c","Incline Bench Press":"c","Bent-Over Row":"c","Machine Chest Press":"c","Lat Pulldown":"c","DB Overhead Press":"c","Leg Press":"c","Seated Cable Row":"i","Cable Chest Fly":"i","Cable Lateral Raise":"i","Bayesian Cable Curl":"i","Cable Curl":"i","Tricep Pushdown":"i","Seated Hamstring Curl":"i","Leg Extension":"i","Seated Calf Raise":"i","Weighted Ab Crunch":"i","Hanging Leg Raise":"i"};
+const NOTES={
+"Deadlift":"Conventional stance. Double overhand grip just outside your legs; straps or mixed grip only on the heaviest set. Bar over mid-foot, brace, push the floor away.",
+"Barbell Back Squat":"Bar high on the traps, hands just outside shoulders. Feet shoulder width, toes slightly out. Brace each rep; hip crease below the knee. Start light and own the depth.",
+"Barbell Bench Press":"Flat bench. Grip so forearms are vertical at the bottom (about ring finger on the smooth rings). Shoulder blades pinched, feet planted, touch the lower chest.",
+"Incline DB Press":"Bench at about 30 degrees. Palms forward, turned slightly in. Lower to the upper chest, elbows about 45 degrees from your sides.",
+"Machine Chest Press":"Seat so the handles line up with your lower chest. Horizontal handles, palms down, if there is a choice. Full stretch, no bouncing.",
+"Chest Dip":"Parallel bars, lean forward about 30 degrees, elbows slightly out: this hits the lower chest. Use the assisted dip machine if you can't do 6 clean reps.",
+"Lat Pulldown":"Long straight bar. Overhand grip just outside shoulder width. Slight lean back, pull to the upper chest, control it up.",
+"Bent-Over Row":"Barbell, overhand grip about shoulder width. Torso about 45 degrees, pull to the lower ribs, squeeze the shoulder blades.",
+"Seated Cable Row":"V-handle (close, neutral grip). Sit tall, pull to the belly button, squeeze, then let the shoulders reach forward.",
+"Pendulum Squat":"Feet mid-platform, shoulder width. Go as deep as you control, brief pause at the bottom.",
+"Leg Press":"Feet mid-platform, shoulder width. Lower until your hips start to tuck, and no lower.",
+"Leg Extension":"Knee lined up with the machine's pivot, pad on the lower shin. Squeeze one second at the top. Superset with the hamstring curl.",
+"Seated Hamstring Curl":"Knee lined up with the pivot, pad just above the heel. Lean forward slightly for a deeper stretch. Superset with the leg extension.",
+"Hip Thrust":"Hip thrust machine if there is one; otherwise barbell with a pad, upper back on the bench edge. Chin tucked, drive through the heels, pause at the top.",
+"Cable Curl":"Straight bar or EZ bar on the low pulley. Underhand grip, shoulder width, elbows pinned at your sides. Superset with pushdowns: same bar, no changeover.",
+"Tricep Pushdown":"Same straight or EZ bar as the curls, overhand grip. Elbows pinned, full lockout at the bottom.",
+"Cable Lateral Raise":"Single D-handle, low pulley, cable across the front of your body, working arm away from the stack. Lead with the elbow, stop at shoulder height.",
+"Face Pull":"Rope at upper-chest to face height. Pull toward your eyes, elbows high, rotate the hands back. Superset with lateral raises.",
+"Hanging Leg Raise":"Pull-up bar, overhand grip. Curl the pelvis up, no swinging."};
+const WARMUP=["Treadmill walk, 5 minutes","Leg swings, 10 front-to-back and 10 side-to-side per leg","Deep bodyweight squat hold, 30 seconds, elbows pushing knees out","90/90 hip switches, 8 each way","Knee-to-wall ankle stretch, 10 per side","Glute bridges, 10","Cat-cow, 10 slow reps","Bird dogs, 6 per side","Band pull-aparts, 15","Wall slides or arm circles, 10","Then 2 to 3 light ramp-up sets of your first lift"];
+const PLANVER=2;
+const fresh=()=>({v:1,phase:"restart",phaseStart:"",lastDeload:"",cfg:{s:[4,6],c:[6,10],i:[10,15],restC:180,restI:90,step:5},
+ planVer:PLANVER,templates:{
+  "Monday":["Deadlift","Barbell Bench Press","Lat Pulldown","Pendulum Squat","Cable Curl","Tricep Pushdown"],
+  "Wednesday":["Barbell Back Squat","Incline DB Press","Bent-Over Row","Leg Extension","Seated Hamstring Curl","Cable Lateral Raise","Face Pull","Hanging Leg Raise"],
+  "Friday":["Leg Press","Machine Chest Press","Seated Cable Row","Hip Thrust","Chest Dip","Cable Curl","Tricep Pushdown"]},
  sessions:[],active:null,custom:{}});
 let S=fresh();try{const r=localStorage.getItem(KEY);if(r)S={...fresh(),...JSON.parse(r)};}catch(e){}
+if(S.planVer!==PLANVER){const f=fresh();S.templates=f.templates;S.cfg={...f.cfg,...S.cfg,s:f.cfg.s};S.phase="restart";S.planVer=PLANVER;}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
 const fmt=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -118,7 +139,7 @@ const range=n=>S.cfg[kind(n)];
 function show(h){app.innerHTML=h;window.scrollTo(0,0);}
 const head=(t,back)=>`<div><button class="back" data-go="${back||"home"}">‹ Back</button><h2>${t}</h2></div>`;
 app.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b&&!b.disabled)R[b.dataset.go](b.dataset.arg);});
-const PHASES={restart:{name:"Full body: 3 days a week (Mon, Wed, Fri)",target:3,tpl:["Monday","Wednesday","Friday"]},split:{name:"Upper/Lower: 4 days a week",target:4,tpl:["Upper","Lower","Upper","Lower"]}};
+const PHASES={restart:{name:"Full body: 3 days a week (Mon, Wed, Fri)",target:3,tpl:["Monday","Wednesday","Friday"]}};
 function weekStart(d){d=new Date(d);const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return fmt(d);}
 const thisWeek=()=>S.sessions.filter(s=>weekStart(s.date)===weekStart(new Date())).length;
 function weeksSince(ds){if(!ds)return null;return Math.floor((new Date()-new Date(ds))/(7*864e5));}
@@ -144,8 +165,10 @@ function rest(sec){clearInterval(timer);const end=Date.now()+sec*1000;const el=$
   e.textContent=left?`Rest ${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}`:"Rest done";if(!left){clearInterval(timer);try{navigator.vibrate&&navigator.vibrate([300,150,300]);}catch(x){}}},250);}
 function workout(){const a=S.active;
  show(`<div class="row between"><h2>${esc(a.tpl)}</h2><span class="pill now" id="rest">Log a set to start rest</span></div>
+ <details class="card"><summary><b>Warm-up, about 10 minutes</b></summary><ol class="plain" style="margin-top:8px">${WARMUP.map(w=>`<li>${w}</li>`).join("")}</ol></details>
  <div class="stack">${a.ex.map((e,i)=>{const sg=suggestion(e.name),[lo,hi]=range(e.name),l=lastFor(e.name);return `<div class="card stack">
   <div class="row between"><b>${esc(e.name)}</b><span class="small muted">${lo}–${hi} reps</span></div>
+  ${NOTES[e.name]?`<p class="small">${NOTES[e.name]}</p>`:""}
   <p class="small muted">${l?"Last ("+l.date+"): "+l.sets.map(s=>s.w+"×"+s.r).join(", ")+". ":""}${sg.note}</p>
   ${e.sets.map((s,k)=>`<div class="row between"><span>Set ${k+1}: <b>${s.w} lb × ${s.r}</b></span><button class="back" data-go="delSet" data-arg="${i}|${k}">Remove</button></div>`).join("")}
   <div class="row"><input id="w${i}" inputmode="decimal" placeholder="lb" value="${e.sets.length?e.sets[e.sets.length-1].w:sg.w}" style="width:5.5em;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)">
@@ -153,7 +176,7 @@ function workout(){const a=S.active;
   <button class="btn sm" data-go="addSet" data-arg="${i}">Log set</button></div></div>`;}).join("")}</div>
  <div class="card stack"><label class="small">Add an exercise<br><input id="addx" list="exlist" placeholder="Exercise name" style="width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)"></label><datalist id="exlist">${Object.keys(EX).map(n=>`<option value="${esc(n)}">`).join("")}</datalist><button class="btn ghost sm" data-go="addEx">Add to this session</button></div>
  <div class="row"><button class="btn" data-go="finish" style="flex:1">Finish and save</button><button class="btn ghost" data-go="discard">Discard</button></div>`);}
-function addSet(i){i=+i;const w=$("w"+i).value.trim(),r=$("r"+i).value.trim();if(!w||!r)return;S.active.ex[i].sets.push({w:+w,r:+r});save();workout();rest(kind(S.active.ex[i].name)==="c"?S.cfg.restC:S.cfg.restI);}
+function addSet(i){i=+i;const w=$("w"+i).value.trim(),r=$("r"+i).value.trim();if(!w||!r)return;S.active.ex[i].sets.push({w:+w,r:+r});save();workout();rest(kind(S.active.ex[i].name)!=="i"?S.cfg.restC:S.cfg.restI);}
 function delSet(a){const [i,k]=a.split("|").map(Number);S.active.ex[i].sets.splice(k,1);save();workout();}
 function addEx(){const n=$("addx").value.trim();if(!n)return;if(!EX[n])S.custom[n]=S.custom[n]||"i";S.active.ex.push({name:n,sets:[]});save();workout();}
 function finish(){const a=S.active;a.ex=a.ex.filter(e=>e.sets.length);if(a.ex.length){a.min=Math.round((Date.now()-a.t0)/60000);delete a.t0;S.sessions.push(a);if(!S.phaseStart)S.phaseStart=a.date;}S.active=null;save();clearInterval(timer);home();}
@@ -166,10 +189,10 @@ function progress(){const names=[...new Set(S.sessions.flatMap(s=>s.ex.map(e=>e.
   return `<div class="card stack"><div class="row between"><b>${esc(n)}</b><span class="small">est. max ${best} lb</span></div><svg viewBox="-4 -4 ${W+8} ${H+8}" style="width:100%;height:68px" aria-label="Trend for ${esc(n)}"><polyline points="${path}" fill="none" stroke="var(--accent)" stroke-width="2.5"/></svg><span class="small muted">${pts.length} sessions · first ${pts[0][1]} lb, latest ${pts[pts.length-1][1]} lb</span></div>`;}).join("")||"<p class='muted'>Log a few sessions first.</p>"}</div>`);}
 function plan(){const c=S.cfg;
  show(`${head("Plan and settings")}
- <div class="card stack"><h3>Phase</h3>${Object.entries(PHASES).map(([k,p])=>`<button class="btn ${S.phase===k?"":"ghost"}" data-go="setPhase" data-arg="${k}">${p.name}</button>`).join("")}<p class="small muted">Your plan: full body Monday, Wednesday and Friday, 2 to 3 hard sets per exercise, each within 1 to 2 reps of failure. Supersets: leg extension with hamstring curl, cable curl with tricep pushdown. Everything else is straight sets.</p></div>
+ <div class="card stack"><h3>Phase</h3>${Object.entries(PHASES).map(([k,p])=>`<button class="btn ${S.phase===k?"":"ghost"}" data-go="setPhase" data-arg="${k}">${p.name}</button>`).join("")}<p class="small muted">Full body Monday, Wednesday and Friday, about 60 minutes of lifting. 2 to 3 hard sets per exercise, each within 1 to 2 reps of failure. Bench, squat and deadlift run heavier (4 to 6 reps) for strength. Supersets: leg extension with hamstring curl, cable curl with pushdown, lateral raise with face pull. Priorities: chest and back three times a week, arms twice, quads kept at full volume, glutes on Friday.</p></div>
  <div class="card stack"><h3>Deloads</h3><p class="small">Every 6 to 8 weeks. Last deload: ${S.lastDeload||"none logged"}.</p><button class="btn ghost sm" data-go="markDeload">Mark this week as a deload</button></div>
  <div class="card stack"><h3>Rules</h3>
-  ${[["c","Compound rep range"],["i","Isolation rep range"]].map(([k,l])=>`<div class="row between"><span>${l}</span><span class="row"><input id="lo${k}" inputmode="numeric" value="${c[k][0]}" style="width:3.5em;font:inherit;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)">–<input id="hi${k}" inputmode="numeric" value="${c[k][1]}" style="width:3.5em;font:inherit;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)"></span></div>`).join("")}
+  ${[["s","Strength lifts (bench, squat, deadlift) rep range"],["c","Compound rep range"],["i","Isolation rep range"]].map(([k,l])=>`<div class="row between"><span>${l}</span><span class="row"><input id="lo${k}" inputmode="numeric" value="${c[k][0]}" style="width:3.5em;font:inherit;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)">–<input id="hi${k}" inputmode="numeric" value="${c[k][1]}" style="width:3.5em;font:inherit;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)"></span></div>`).join("")}
   ${[["restC","Rest after compound sets (s)"],["restI","Rest after isolation sets (s)"],["step","Weight jump when you earn it (lb)"]].map(([k,l])=>`<div class="row between"><span>${l}</span><input id="${k}" inputmode="numeric" value="${c[k]}" style="width:4.5em;font:inherit;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)"></div>`).join("")}
   <button class="btn sm" data-go="saveCfg">Save rules</button><p class="small muted" id="cs"></p></div>
  <div class="card stack"><h3>Sessions</h3>${Object.entries(S.templates).map(([t,l])=>`<label class="small"><b>${esc(t)}</b>, one exercise per line, in order<textarea id="t_${esc(t)}" style="min-height:120px">${esc(l.join("\n"))}</textarea></label>`).join("")}<button class="btn sm" data-go="saveTpl">Save sessions</button><p class="small muted" id="ts"></p></div>
@@ -177,7 +200,7 @@ function plan(){const c=S.cfg;
  $("imp").onchange=async e=>{try{const o=JSON.parse(await e.target.files[0].text());if(!o.sessions)throw 0;S={...fresh(),...o};save();$("bk").textContent="Restored.";}catch(x){$("bk").textContent="That isn't a workout backup.";}};}
 function setPhase(k){S.phase=k;S.phaseStart=today();save();plan();}
 function markDeload(){S.lastDeload=today();save();plan();}
-function saveCfg(){const c=S.cfg;["c","i"].forEach(k=>{const lo=+$("lo"+k).value,hi=+$("hi"+k).value;if(lo>0&&hi>=lo)c[k]=[lo,hi];});["restC","restI","step"].forEach(k=>{const v=+$(k).value;if(v>0)c[k]=v;});save();$("cs").textContent="Saved.";}
+function saveCfg(){const c=S.cfg;["s","c","i"].forEach(k=>{const lo=+$("lo"+k).value,hi=+$("hi"+k).value;if(lo>0&&hi>=lo)c[k]=[lo,hi];});["restC","restI","step"].forEach(k=>{const v=+$(k).value;if(v>0)c[k]=v;});save();$("cs").textContent="Saved.";}
 function saveTpl(){Object.keys(S.templates).forEach(t=>{const v=$("t_"+t).value.split("\n").map(x=>x.trim()).filter(Boolean);if(v.length)S.templates[t]=v;});save();$("ts").textContent="Saved.";}
 function dl(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();$("bk").textContent="Saved to Downloads.";}
 function exportJson(){dl("workouts-backup-"+today()+".json",JSON.stringify(S),"application/json");}
