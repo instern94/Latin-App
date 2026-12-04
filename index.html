@@ -106,6 +106,10 @@ textarea{width:100%;min-height:150px;font:14px/1.4 ui-monospace,Menlo,Consolas,m
 </head>
 <body>
 <main id="app"></main>
+<script src="data/vocab.js"></script>
+<script src="data/ch03-10.js"></script>
+<script src="data/ch11-16.js"></script>
+<script src="data/ch17-22.js"></script>
 <script>
 "use strict";
 /* ================= DATA ================= */
@@ -128,13 +132,36 @@ const END={
  m:[["us","um","ī","ō","ō"],["ī","ōs","ōrum","īs","īs"]],
  n:[["um","um","ī","ō","ō"],["a","a","ōrum","īs","īs"]]
 };
-const DECL={a:"1st declension, feminine",m:"2nd declension, masculine",n:"2nd declension, neuter"};
+END.c=[["","em","is","ī","e"],["ēs","ēs","um","ibus","ibus"]];END.cn=[["","","is","ī","e"],["a","a","um","ibus","ibus"]];END.i=[["is","em","is","ī","e"],["ēs","ēs","ium","ibus","ibus"]];END.u=[["us","um","ūs","uī","ū"],["ūs","ūs","uum","ibus","ibus"]];END.e=[["ēs","em","ēī","ēī","ē"],["ēs","ēs","ērum","ēbus","ēbus"]];
+const DECL={a:"1st declension, feminine",m:"2nd declension, masculine",n:"2nd declension, neuter",c:"3rd declension, consonant stem",cn:"3rd declension, neuter",i:"3rd declension, i-stem",u:"4th declension",e:"5th declension"};
 const NOUNS=[
  ["īnsul","a","island"],["prōvinci","a","province"],["litter","a","letter"],["syllab","a","syllable"],
  ["fluvi","m","river"],["numer","m","number"],["ōcean","m","ocean"],
  ["oppid","n","town"],["imperi","n","empire"],["vocābul","n","word"],["capitul","n","chapter"],["exempl","n","example"]
 ].map(([stem,d,en])=>({stem,d,en,nom:stem+END[d][0][0]}));
-const form=(noun,c,n)=>noun.stem+END[noun.d][n][c];
+const NOUNS12=NOUNS.slice();
+[["pāstōr","c","shepherd","pāstor"],["homin","c","human being","homō"],["rēg","c","king","rēx"],["mīlit","c","soldier","mīles"],["corpor","cn","body","corpus"],["nōmin","cn","name","nōmen"],["flūmin","cn","river","flūmen"],["ov","i","sheep","ovis"],["cīv","i","citizen","cīvis"],["nāv","i","ship","nāvis"],["man","u","hand","manus"],["exercit","u","army","exercitus"],["frūct","u","fruit","frūctus"],["di","e","day","diēs"],["faci","e","face","faciēs"]].forEach(([stem,d,en,nom])=>NOUNS.push({stem,d,en,nom}));
+const form=(noun,c,n)=>(n===0&&(c===0||(c===1&&noun.d==="cn")))?noun.nom:noun.stem+END[noun.d][n][c];
+/* verbs */
+const PERS=["1st person singular","2nd person singular","3rd person singular","1st person plural","2nd person plural","3rd person plural"];
+const VERBS=[{p:"vocāre",en:"call",c:1,s:"voc",pf:"vocāv"},{p:"habēre",en:"have",c:2,s:"hab",pf:"habu"},{p:"legere",en:"read",c:3,s:"leg",pf:"lēg"},{p:"audīre",en:"hear",c:4,s:"aud",pf:"audīv"},{p:"esse",en:"be",c:0,pf:"fu"}];
+const TENSES={pa:"Present active",pp:"Present passive",ia:"Imperfect active",ip:"Imperfect passive",fa:"Future active",fp:"Future passive",pf:"Perfect active",pl:"Pluperfect active",fpf:"Future perfect active",sp:"Present subjunctive",si:"Imperfect subjunctive",spf:"Perfect subjunctive",spl:"Pluperfect subjunctive"};
+const ESSE={pa:["sum","es","est","sumus","estis","sunt"],ia:["eram","erās","erat","erāmus","erātis","erant"],fa:["erō","eris","erit","erimus","eritis","erunt"],sp:["sim","sīs","sit","sīmus","sītis","sint"],si:["essem","essēs","esset","essēmus","essētis","essent"]};
+const VE={pa:{1:["ō","ās","at","āmus","ātis","ant"],2:["eō","ēs","et","ēmus","ētis","ent"],3:["ō","is","it","imus","itis","unt"],4:["iō","īs","it","īmus","ītis","iunt"]},
+ pp:{1:["or","āris","ātur","āmur","āminī","antur"],2:["eor","ēris","ētur","ēmur","ēminī","entur"],3:["or","eris","itur","imur","iminī","untur"],4:["ior","īris","ītur","īmur","īminī","iuntur"]},
+ fa:{3:["am","ēs","et","ēmus","ētis","ent"],4:["iam","iēs","iet","iēmus","iētis","ient"]},fp:{3:["ar","ēris","ētur","ēmur","ēminī","entur"],4:["iar","iēris","iētur","iēmur","iēminī","ientur"]},
+ sp:{1:["em","ēs","et","ēmus","ētis","ent"],2:["eam","eās","eat","eāmus","eātis","eant"],3:["am","ās","at","āmus","ātis","ant"],4:["iam","iās","iat","iāmus","iātis","iant"]}};
+const TH={1:"ā",2:"ē",3:"ē",4:"iē"},INF={1:"ār",2:"ēr",3:"er",4:"īr"};
+function vform(v,t,k){
+  if(v.c===0){if(ESSE[t])return ESSE[t][k];}
+  if(["pf","pl","fpf","spf","spl"].includes(t)){const E={pf:["ī","istī","it","imus","istis","ērunt"],pl:["eram","erās","erat","erāmus","erātis","erant"],fpf:["erō","eris","erit","erimus","eritis","erint"],spf:["erim","erīs","erit","erīmus","erītis","erint"],spl:["issem","issēs","isset","issēmus","issētis","issent"]};return v.pf+E[t][k];}
+  if(v.c===0)return null;
+  if(t==="ia")return v.s+TH[v.c]+["bam","bās","bat","bāmus","bātis","bant"][k];
+  if(t==="ip")return v.s+TH[v.c]+["bar","bāris","bātur","bāmur","bāminī","bantur"][k];
+  if((t==="fa"||t==="fp")&&v.c<3)return v.s+(v.c===1?"ā":"ē")+(t==="fa"?["bō","bis","bit","bimus","bitis","bunt"]:["bor","beris","bitur","bimur","biminī","buntur"])[k];
+  if(t==="si")return v.s+INF[v.c]+["em","ēs","et","ēmus","ētis","ent"][k];
+  return VE[t]&&VE[t][v.c]?v.s+VE[t][v.c][k]:null;
+}
 const cellName=(c,n)=>CASES[c].n+" "+NUM[n];
 
 const VOCAB=[
@@ -240,7 +267,7 @@ const VOCAB2=[
  ["-que","and (attached to the second word)"],["quis","who (masculine)"],["quae","who (feminine)"],["cuius","whose"],["quot","how many"]
 ];
 const VOCAB_CH={1:VOCAB,2:VOCAB2};
-const MAXCH=2;
+const MAXCH=35;
 // [before, stem, after, endings, answer index, case index, why]
 const FILL=[
  ["","Corsic"," īnsula est.",["a","am","ae"],0,0,"Subject of est: nominative singular, -a."],
@@ -363,7 +390,16 @@ const GLOSS={
  "latīnum":["Latīnus","Latin · neuter"],"meus":["meus","my, mine"],"tuus":["tuus","your, yours"]
 };
 // forms each chapter introduces, as [case, number]
-const CHCELLS={1:[[0,0],[0,1],[4,0]],2:[[2,0],[2,1]]};
+const CHCELLS={1:[[0,0],[0,1],[4,0]],2:[[2,0],[2,1]],3:[[1,0]],5:[[1,1],[4,1]],7:[[3,0],[3,1]]};
+const CHDECL={1:["a","m","n"],9:["c","i"],11:["cn"],12:["u"],13:["e"]};
+const ALL6=[0,1,2,3,4,5];
+const VCH={1:[["pa",[2,5],[4]]],3:[["pa",[2],[0,1,2,3]]],5:[["pa",[5],[0,1,2,3]]],6:[["pp",[2,5],[0,1,2,3]]],15:[["pa",[0,1,3,4],[0,1,2,3,4]]],17:[["pp",[0,1,3,4],[0,1,2,3]]],19:[["ia",ALL6,[0,1,2,3,4]],["ip",ALL6,[0,1,2,3]]],20:[["fa",ALL6,[0,1,2,3,4]],["fp",ALL6,[0,1,2,3]]],21:[["pf",ALL6,[0,1,2,3,4]]],24:[["pl",ALL6,[0,1,2,3,4]]],27:[["sp",ALL6,[0,1,2,3,4]]],28:[["si",ALL6,[0,1,2,3,4]]],30:[["fpf",ALL6,[0,1,2,3,4]]],32:[["spf",ALL6,[0,1,2,3,4]]],33:[["spl",ALL6,[0,1,2,3,4]]]};
+/* chapter data files: word lists, stories, glosses */
+if(window.VOCABX)Object.keys(VOCABX).forEach(n=>{VOCAB_CH[+n]=VOCABX[n];});
+if(window.CHDATA)Object.keys(CHDATA).sort((a,b)=>a-b).forEach(n=>{const d=CHDATA[n];
+  (d.s||[]).forEach(st=>STORIES.push({id:st.id,ch:+n,title:st.t,text:st.x,gen:1,qs:st.q.map(([q,o,w])=>[q,o,0,w]),cards:st.c.map(([x,o,w])=>[x,o,0,w])}));
+  (d.g||"").split(";").filter(Boolean).forEach(e=>{const [f,l,g]=e.split(">");if(!GLOSS[f])GLOSS[f]=[l||"",g];});});
+const head1=w=>String(w).split(/[,(]/)[0].trim().toLowerCase();
 
 const SOUND_LESSON=[
  ["Vowels","<ul class=plain><li>Each vowel has one sound, short or long. A macron (<span class=la>ā ē ī ō ū</span>) means hold it about twice as long.</li><li><span class=la>a</span> as in father, <span class=la>e</span> as in pet, <span class=la>i</span> as in pit (long: machine), <span class=la>o</span> as in off (long: the o of note, without a glide), <span class=la>u</span> as in put (long: rude).</li><li>Length is part of the word. <span class=la>īnsula</span> and <span class=la>īnsulā</span> are different forms.</li></ul>"],
@@ -556,7 +592,7 @@ function caseLesson(c){
 }
 function validCells(noun,f,u){const v=[];for(let c=0;c<u;c++)for(let n=0;n<2;n++)if(form(noun,c,n)===f)v.push([c,n]);return v;}
 function genProduce(u,focus,spec){
-  const noun=spec?NOUNS[spec.ni]:pick(NOUNS),c=spec?spec.c:(focus!==undefined&&Math.random()<.6)?focus:rnd(u),n=spec?spec.n:rnd(2),f=form(noun,c,n);
+  const noun=spec?NOUNS[spec.ni]:pick(NOUNS12),c=spec?spec.c:(focus!==undefined&&Math.random()<.6)?focus:rnd(u),n=spec?spec.n:rnd(2),f=form(noun,c,n);
   const pool=[],all=[];
   for(let cc=0;cc<5;cc++)for(let nn=0;nn<2;nn++){const g=form(noun,cc,nn);if(g!==f){if(cc<u&&!pool.includes(g))pool.push(g);if(!all.includes(g))all.push(g);}}
   const opts=shuffle(pool).slice(0,3);for(const g of shuffle(all)){if(opts.length>=3)break;if(!opts.includes(g))opts.push(g);}
@@ -565,7 +601,7 @@ function genProduce(u,focus,spec){
     why:`${cellName(c,n)} of <span class="la">${noun.nom}</span> is <span class="la"><b class=e>${f}</b></span>, ending -${END[noun.d][n][c]}.`,say:f,tag:CASES[c].n,rk:"c|"+NOUNS.indexOf(noun)+"|"+c+"|"+n};
 }
 function genParse(u,focus,spec){
-  const noun=spec?NOUNS[spec.ni]:pick(NOUNS),c=spec?spec.c:(focus!==undefined&&Math.random()<.6)?focus:rnd(u),n=spec?spec.n:rnd(2),f=form(noun,c,n);
+  const noun=spec?NOUNS[spec.ni]:pick(NOUNS12),c=spec?spec.c:(focus!==undefined&&Math.random()<.6)?focus:rnd(u),n=spec?spec.n:rnd(2),f=form(noun,c,n);
   const valid=validCells(noun,f,u),bad=[];
   for(let cc=0;cc<u;cc++)for(let nn=0;nn<2;nn++)if(form(noun,cc,nn)!==f)bad.push([cc,nn]);
   if(!bad.length)return genProduce(u,focus,spec);
@@ -648,8 +684,9 @@ function noteMiss(rk){if(!rk)return;const r=S.review.find(x=>x.k===rk);if(r)r.da
 function noteRight(rk){const r=S.review.find(x=>x.k===rk);if(!r)return;const t=today();if(!r.days.includes(t))r.days.push(t);if(r.days.length>=3)S.review=S.review.filter(x=>x!==r);}
 function reviewItems(u){return S.review.slice(0,15).map(r=>{const p=r.k.split("|");
   if(p[0]==="f")return FILL[+p[1]]?fillItem(+p[1]):null;
-  if(!NOUNS[+p[1]]||+p[2]>=u)return null;
-  return (Math.random()<.5?genProduce:genParse)(u,undefined,{ni:+p[1],c:+p[2],n:+p[3]});}).filter(Boolean);}
+  if(p[0]==="v"){const v=VERBS[+p[1]];if(!v)return null;return Math.random()<.5?vProduce(vCells(),v,p[2],+p[3]):vParse(vCells(),v,p[2],+p[3]);}
+  if(!NOUNS[+p[1]]||+p[2]>4)return null;
+  return (Math.random()<.5?genProduce:genParse)(5,undefined,{ni:+p[1],c:+p[2],n:+p[3]});}).filter(Boolean);}
 function streak(){let n=0;const d=new Date();if(!S.days.includes(fmt(d)))d.setDate(d.getDate()-1);
   while(S.days.includes(fmt(d))){n++;d.setDate(d.getDate()-1);}return n;}
 
@@ -669,6 +706,7 @@ function readBlock(next){
    <p class="muted">Read it aloud for meaning, in Latin. Tap any word you are unsure of: it is glossed here and goes into today's review.</p>
    <div class="card stack"><h3><span lang="la">${s.title}</span> · Chapter ${s.ch}${rec.reads?" · read "+rec.reads+" time"+(rec.reads===1?"":"s")+" before":""}</h3>
     <p id="story" lang="la">${body}</p>
+    ${s.gen||s.ch<=2?`<p class="small muted">Written for this app, not by a native Latinist. If something disagrees with your book, the book wins.</p>`:""}
     <p class="small muted">For a voice to copy, use the human recordings under Listening.</p></div>
    <p id="gl" class="why ok" hidden></p>
    <button class="btn wide" id="qs">Questions in Latin: ${s.qs.length}</button>`,"read");
@@ -677,8 +715,8 @@ function readBlock(next){
     gl.innerHTML=g?`<span class="la" lang="la"><b class=e>${w.dataset.w.replace(/[.,:;?!‘’]/g,"")}</b></span>: ${g[1]}`:`<span class="la">${w.dataset.w}</span>: no gloss yet. Check the chapter's margin notes.`;
     if(g&&g[0])tapped.add(g[0]);if(S.speak)speak(w.dataset.w.replace(/[.,:;?!‘’]/g,""));};
   $("qs").onclick=()=>{
-    const pool=new Set(vocabPool().map(v=>v[0]));
-    tapped.forEach(l=>{if(pool.has(l)){const w=S.words[l]||{s:0,n:0,r:0};w.tap=1;S.words[l]=w;}});
+    const pool={};vocabPool().forEach(v=>{pool[head1(v[0])]=v[0];});
+    tapped.forEach(l=>{const key=pool[head1(l)];if(key){const w=S.words[key]||{s:0,n:0,r:0};w.tap=1;S.words[key]=w;}});
     const items=s.qs.map(([q,o,a,w])=>mcItem(q,o,a,w,{ask:"Answer in Latin. Say it aloud.",sent:q,la:true,long:true,say:o[a],
       why:`<span class="la">${w}</span>`}));
     runDrill({title:"Daily 1 of 3: Read",back:"home",items,onDone(r,t){
@@ -715,8 +753,10 @@ function reviewAnswer(it,ok){if(it.kind==="card")cardAnswer(it,ok);else if(it.ki
 
 /* ---- Forms block: only what the chapters so far introduce ---- */
 function chCells(){const a=[];for(let c=1;c<=S.chapter;c++)(CHCELLS[c]||[]).forEach(x=>a.push(x));return a;}
-function chProduce(all,[c,n]){
-  const noun=pick(NOUNS),f=form(noun,c,n),pool=[],every=[];
+function chNouns(){let d=[];for(let c=1;c<=S.chapter;c++)d=d.concat(CHDECL[c]||[]);return NOUNS.filter(x=>d.includes(x.d));}
+function nounsFocus(){const d=CHDECL[S.chapter];return d?NOUNS.filter(x=>d.includes(x.d)):null;}
+function chProduce(all,[c,n],noun){
+  noun=noun||pick(chNouns());const f=form(noun,c,n),pool=[],every=[];
   all.forEach(([cc,nn])=>{const g=form(noun,cc,nn);if(g!==f&&!pool.includes(g))pool.push(g);});
   for(let cc=0;cc<5;cc++)for(let nn=0;nn<2;nn++){const g=form(noun,cc,nn);if(g!==f&&!every.includes(g))every.push(g);}
   const opts=shuffle(pool).slice(0,3);for(const g of shuffle(every)){if(opts.length>=3)break;if(!opts.includes(g))opts.push(g);}
@@ -724,16 +764,40 @@ function chProduce(all,[c,n]){
   return {ask:cellName(c,n)+" of",big:noun.nom,sub:noun.en+" · "+DECL[noun.d],options,answer:options.indexOf(f),la:true,
     why:`${cellName(c,n)} of <span class="la">${noun.nom}</span> is <span class="la"><b class=e>${f}</b></span>.`,say:f,tag:CASES[c].n,rk:"c|"+NOUNS.indexOf(noun)+"|"+c+"|"+n};
 }
-function chParse(all,[c,n]){
-  const noun=pick(NOUNS),f=form(noun,c,n);
+function chParse(all,[c,n],noun){
+  noun=noun||pick(chNouns());const f=form(noun,c,n);
   const valid=all.filter(([a,b])=>form(noun,a,b)===f),bad=all.filter(([a,b])=>form(noun,a,b)!==f);
-  if(!bad.length)return chProduce(all,[c,n]);
+  if(!bad.length)return chProduce(all,[c,n],noun);
   const right=cellName(c,n),options=shuffle([right,...sample(bad,3).map(([a,b])=>cellName(a,b))]);
   return {ask:"Which case and number?",big:f,sub:"from "+noun.nom+" · "+noun.en,options,answer:options.indexOf(right),long:true,
     why:`<span class="la">${f}</span> is ${valid.map(([a,b])=>cellName(a,b)).join(", or ").toLowerCase()}.`,say:f,tag:CASES[c].n,rk:"c|"+NOUNS.indexOf(noun)+"|"+c+"|"+n};
 }
-function formItems(count){const all=chCells(),cur=CHCELLS[S.chapter]||all,out=[];
-  for(let i=0;i<count;i++){const cell=(S.chapter>1&&Math.random()<.6)?pick(cur):pick(all);out.push(i%2?chParse(all,cell):chProduce(all,cell));}
+/* verb cells: [tense, person, verbIndex] learned so far */
+function vCells(upto){upto=upto||S.chapter;const out=[];for(let c=1;c<=upto;c++)(VCH[c]||[]).forEach(([t,ps,vs])=>vs.forEach(vi=>ps.forEach(k=>{if(vform(VERBS[vi],t,k))out.push([t,k,vi]);})));return out;}
+const vName=(t,k)=>TENSES[t]+", "+PERS[k];
+function vProduce(cells,v,t,k){
+  const vi=VERBS.indexOf(v),f=vform(v,t,k),mine=cells.filter(x=>x[2]===vi);
+  const pool=[];mine.forEach(([tt,kk])=>{const g=vform(v,tt,kk);if(g&&g!==f&&!pool.includes(g))pool.push(g);});
+  const every=[];Object.keys(TENSES).forEach(tt=>ALL6.forEach(kk=>{const g=vform(v,tt,kk);if(g&&g!==f&&!every.includes(g))every.push(g);}));
+  const opts=shuffle(pool).slice(0,3);for(const g of shuffle(every)){if(opts.length>=3)break;if(!opts.includes(g))opts.push(g);}
+  const options=shuffle([f,...opts]);
+  return {ask:vName(t,k)+" of",big:v.p,sub:"to "+v.en,options,answer:options.indexOf(f),la:true,why:`${vName(t,k)} of <span class="la">${v.p}</span> is <span class="la"><b class=e>${f}</b></span>.`,say:f,tag:TENSES[t],rk:"v|"+vi+"|"+t+"|"+k};
+}
+function vParse(cells,v,t,k){
+  const vi=VERBS.indexOf(v),f=vform(v,t,k),mine=cells.filter(x=>x[2]===vi);
+  const valid=mine.filter(([tt,kk])=>vform(v,tt,kk)===f),bad=mine.filter(([tt,kk])=>vform(v,tt,kk)!==f);
+  if(!bad.length)return vProduce(cells,v,t,k);
+  const right=vName(t,k),opts=[];for(const [tt,kk] of shuffle(bad)){const nm=vName(tt,kk);if(!opts.includes(nm))opts.push(nm);if(opts.length>=3)break;}
+  const options=shuffle([right,...opts]);
+  return {ask:"Which tense and person?",big:f,sub:"from "+v.p+" · "+v.en,options,answer:options.indexOf(right),long:true,why:`<span class="la">${f}</span> is ${valid.map(([tt,kk])=>vName(tt,kk)).join(", or ").toLowerCase()}.`,say:f,tag:TENSES[t],rk:"v|"+vi+"|"+t+"|"+k};
+}
+function formItems(count){
+  const all=chCells(),cur=CHCELLS[S.chapter],foc=nounsFocus(),vc=vCells(),vnew=(VCH[S.chapter]||[]).length?vCells().filter(x=>!vCells(S.chapter-1).some(y=>y[0]===x[0]&&y[1]===x[1]&&y[2]===x[2])):[];
+  const verbShare=vc.length?(vnew.length?.6:.35):0,out=[];
+  for(let i=0;i<count;i++){
+    if(Math.random()<verbShare){const [t,k,vi]=(vnew.length&&Math.random()<.6)?pick(vnew):pick(vc);out.push((i%2?vParse:vProduce)(vc,VERBS[vi],t,k));continue;}
+    const fresh=S.chapter>1&&Math.random()<.6;const cell=fresh&&cur?pick(cur):pick(all);const noun=fresh&&foc?pick(foc):null;
+    out.push(i%2?chParse(all,cell,noun):chProduce(all,cell,noun));}
   return shuffle(out).map(x=>({...x,extraOk:""}));}
 
 /* ---- Daily session ---- */

@@ -1,6 +1,6 @@
 // Offline cache. Bump VERSION on every release so phones pick up the update.
-const VERSION="v2";
-const CORE=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png"];
+const VERSION="v3";
+const CORE=["./","index.html","data/vocab.js","data/ch03-10.js","data/ch11-16.js","data/ch17-22.js","manifest.webmanifest","icon-192.png","icon-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()));});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener("fetch",e=>{
