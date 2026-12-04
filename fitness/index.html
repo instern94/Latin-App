@@ -97,13 +97,13 @@ textarea{width:100%;min-height:150px;font:14px/1.4 ui-monospace,Menlo,Consolas,m
 "use strict";
 const KEY="workout-app-v1";
 // rep ranges: c = heavy compound, i = isolation
-const EX={"Deadlift":"c","Pendulum Squat":"c","Incline Bench Press":"c","Bent-Over Row":"c","Machine Chest Press":"c","Lat Pulldown":"c","DB Overhead Press":"c","Leg Press":"c","Seated Cable Row":"i","Cable Chest Fly":"i","Cable Lateral Raise":"i","Bayesian Cable Curl":"i","Tricep Pushdown":"i","Seated Hamstring Curl":"i","Leg Extension":"i","Seated Calf Raise":"i","Weighted Ab Crunch":"i","Hanging Leg Raise":"i"};
+const EX={"Deadlift":"c","Pendulum Squat":"c","Incline Bench Press":"c","Bent-Over Row":"c","Machine Chest Press":"c","Lat Pulldown":"c","DB Overhead Press":"c","Leg Press":"c","Seated Cable Row":"i","Cable Chest Fly":"i","Cable Lateral Raise":"i","Bayesian Cable Curl":"i","Cable Curl":"i","Tricep Pushdown":"i","Seated Hamstring Curl":"i","Leg Extension":"i","Seated Calf Raise":"i","Weighted Ab Crunch":"i","Hanging Leg Raise":"i"};
 const fresh=()=>({v:1,phase:"restart",phaseStart:"",lastDeload:"",cfg:{c:[6,10],i:[10,15],restC:180,restI:90,step:5},
  templates:{
-  "Full Body A":["Pendulum Squat","Incline Bench Press","Lat Pulldown","Seated Hamstring Curl","Cable Lateral Raise"],
-  "Full Body B":["Deadlift","Machine Chest Press","Seated Cable Row","Leg Extension","Tricep Pushdown"],
-  "Full Body C":["Leg Press","DB Overhead Press","Bent-Over Row","Seated Calf Raise","Bayesian Cable Curl"],
-  "Upper":["Incline Bench Press","Bent-Over Row","Machine Chest Press","Lat Pulldown","DB Overhead Press","Cable Lateral Raise","Bayesian Cable Curl","Tricep Pushdown"],
+  "Monday":["Deadlift","Incline Bench Press","Lat Pulldown","Leg Extension","Seated Hamstring Curl","Cable Lateral Raise"],
+  "Wednesday":["Pendulum Squat","Bent-Over Row","DB Overhead Press","Cable Curl","Tricep Pushdown","Hanging Leg Raise"],
+  "Friday":["Leg Press","Machine Chest Press","Seated Cable Row","Leg Extension","Seated Hamstring Curl","Cable Chest Fly","Seated Calf Raise"],
+  "Upper":["Incline Bench Press","Bent-Over Row","Machine Chest Press","Lat Pulldown","DB Overhead Press","Cable Lateral Raise","Cable Curl","Tricep Pushdown"],
   "Lower":["Deadlift","Pendulum Squat","Leg Press","Seated Hamstring Curl","Leg Extension","Seated Calf Raise","Weighted Ab Crunch"]},
  sessions:[],active:null,custom:{}});
 let S=fresh();try{const r=localStorage.getItem(KEY);if(r)S={...fresh(),...JSON.parse(r)};}catch(e){}
@@ -118,7 +118,7 @@ const range=n=>S.cfg[kind(n)];
 function show(h){app.innerHTML=h;window.scrollTo(0,0);}
 const head=(t,back)=>`<div><button class="back" data-go="${back||"home"}">‹ Back</button><h2>${t}</h2></div>`;
 app.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b&&!b.disabled)R[b.dataset.go](b.dataset.arg);});
-const PHASES={restart:{name:"Restart: 3 full-body days a week",target:3,tpl:["Full Body A","Full Body B","Full Body C"]},split:{name:"Upper/Lower: 4 days a week",target:4,tpl:["Upper","Lower","Upper","Lower"]}};
+const PHASES={restart:{name:"Full body: 3 days a week (Mon, Wed, Fri)",target:3,tpl:["Monday","Wednesday","Friday"]},split:{name:"Upper/Lower: 4 days a week",target:4,tpl:["Upper","Lower","Upper","Lower"]}};
 function weekStart(d){d=new Date(d);const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return fmt(d);}
 const thisWeek=()=>S.sessions.filter(s=>weekStart(s.date)===weekStart(new Date())).length;
 function weeksSince(ds){if(!ds)return null;return Math.floor((new Date()-new Date(ds))/(7*864e5));}
@@ -166,7 +166,7 @@ function progress(){const names=[...new Set(S.sessions.flatMap(s=>s.ex.map(e=>e.
   return `<div class="card stack"><div class="row between"><b>${esc(n)}</b><span class="small">est. max ${best} lb</span></div><svg viewBox="-4 -4 ${W+8} ${H+8}" style="width:100%;height:68px" aria-label="Trend for ${esc(n)}"><polyline points="${path}" fill="none" stroke="var(--accent)" stroke-width="2.5"/></svg><span class="small muted">${pts.length} sessions · first ${pts[0][1]} lb, latest ${pts[pts.length-1][1]} lb</span></div>`;}).join("")||"<p class='muted'>Log a few sessions first.</p>"}</div>`);}
 function plan(){const c=S.cfg;
  show(`${head("Plan and settings")}
- <div class="card stack"><h3>Phase</h3>${Object.entries(PHASES).map(([k,p])=>`<button class="btn ${S.phase===k?"":"ghost"}" data-go="setPhase" data-arg="${k}">${p.name}</button>`).join("")}<p class="small muted">Your plan: the 3-day restart for two to three weeks, then the 4-day upper/lower split.</p></div>
+ <div class="card stack"><h3>Phase</h3>${Object.entries(PHASES).map(([k,p])=>`<button class="btn ${S.phase===k?"":"ghost"}" data-go="setPhase" data-arg="${k}">${p.name}</button>`).join("")}<p class="small muted">Your plan: full body Monday, Wednesday and Friday, 2 to 3 hard sets per exercise, each within 1 to 2 reps of failure. Supersets: leg extension with hamstring curl, cable curl with tricep pushdown. Everything else is straight sets.</p></div>
  <div class="card stack"><h3>Deloads</h3><p class="small">Every 6 to 8 weeks. Last deload: ${S.lastDeload||"none logged"}.</p><button class="btn ghost sm" data-go="markDeload">Mark this week as a deload</button></div>
  <div class="card stack"><h3>Rules</h3>
   ${[["c","Compound rep range"],["i","Isolation rep range"]].map(([k,l])=>`<div class="row between"><span>${l}</span><span class="row"><input id="lo${k}" inputmode="numeric" value="${c[k][0]}" style="width:3.5em;font:inherit;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)">–<input id="hi${k}" inputmode="numeric" value="${c[k][1]}" style="width:3.5em;font:inherit;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)"></span></div>`).join("")}
