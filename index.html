@@ -399,10 +399,6 @@ const strip=h=>String(h).replace(/<[^>]+>/g,"").replace(/_+/g,"").replace(/^-/,"
 const esc=t=>String(t).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
 function speak(){}
 const listenBtn=()=>"";
-let player=null;
-function playStory(id,btn){try{if(player&&!player.paused&&player.dataset.id===id){player.pause();btn.textContent="Listen to the story";return;}
-  if(player)player.pause();player=new Audio("audio/"+id+".ogg");player.dataset.id=id;player.playbackRate=S.cfg.rate||1;
-  player.onended=()=>{btn.textContent="Listen to the story";};player.play().then(()=>{btn.textContent="Pause";}).catch(()=>{btn.textContent="Audio unavailable";});}catch(e){}}
 function toggleSpeak(){S.speak=!S.speak;save();home();}
 
 /* ================= HELPERS ================= */
@@ -673,10 +669,9 @@ function readBlock(next){
    <p class="muted">Read it aloud for meaning, in Latin. Tap any word you are unsure of: it is glossed here and goes into today's review.</p>
    <div class="card stack"><h3><span lang="la">${s.title}</span> · Chapter ${s.ch}${rec.reads?" · read "+rec.reads+" time"+(rec.reads===1?"":"s")+" before":""}</h3>
     <p id="story" lang="la">${body}</p>
-    <div class="row"><button class="btn ghost sm" id="play">Listen to the story</button><span class="small muted">Synthesized voice (eSpeak): a read-along aid, not a pronunciation model.</span></div></div>
+    <p class="small muted">For a voice to copy, use the human recordings under Listening.</p></div>
    <p id="gl" class="why ok" hidden></p>
    <button class="btn wide" id="qs">Questions in Latin: ${s.qs.length}</button>`,"read");
-  $("play").onclick=()=>playStory(s.id,$("play"));
   $("story").onclick=e=>{const w=e.target.closest(".w");if(!w)return;w.classList.add("on");
     const k=glossKey(w.dataset.w),g=GLOSS[k],gl=$("gl");gl.hidden=false;
     gl.innerHTML=g?`<span class="la" lang="la"><b class=e>${w.dataset.w.replace(/[.,:;?!‘’]/g,"")}</b></span>: ${g[1]}`:`<span class="la">${w.dataset.w}</span>: no gloss yet. Check the chapter's margin notes.`;
@@ -794,7 +789,7 @@ const RES=[
 ];
 function audio(){
   show(`${head("Listening")}
-   <p class="muted">Human voices to copy. The app's own story audio is synthesized and is only a read-along aid.</p>
+   <p class="muted">Human voices to copy: every recording here is by a careful speaker of restored classical Latin. The app's own stories have no audio on purpose, so your ear trains only on real Latinists.</p>
    <div class="stack">${RES.map(([t,d,u,m])=>`<a class="tile" href="${u}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span><span class="t">${t}</span><br><span class="small muted">${d}</span></span><span class="pill ${m==="Offline"?"good":""}">${m}</span></a>`).join("")}</div>`,"audio");
 }
 
@@ -804,7 +799,6 @@ function settings(){
   show(`${head("Settings and backup")}
    <div class="card stack"><h3>Daily session</h3>
     ${CFG.map(([k,l,mn,mx])=>`<div class="row between"><span>${l}</span><span class="row"><button class="btn ghost sm" data-k="${k}" data-d="-1" ${S.cfg[k]<=mn?"disabled":""}>−</button><b style="min-width:2ch;text-align:center">${S.cfg[k]}</b><button class="btn ghost sm" data-k="${k}" data-d="1" ${S.cfg[k]>=mx?"disabled":""}>+</button></span></div>`).join("")}
-    <div class="row between"><span>Story audio speed</span><span class="row">${[0.8,0.9,1].map(r=>`<button class="btn ${(S.cfg.rate||1)===r?"":"ghost"} sm" data-rate="${r}">${r}×</button>`).join("")}</span></div>
     <button class="btn ghost sm" id="defaults">Restore research defaults</button></div>
    <div class="card stack"><h3>Reminders</h3><p class="small">Installed web apps can't reliably fire scheduled reminders on Android without a server. Set a daily alarm or calendar reminder on your phone instead.</p></div>
    <div class="card stack"><h3>Backup</h3><p class="small">Your progress lives only on this phone. Save a backup file now and then, and after any big milestone.</p>
@@ -812,7 +806,6 @@ function settings(){
     <p class="small muted" id="bk"></p></div>
    <div class="card stack"><h3>Start over</h3><p class="small">Erase all progress on this phone. Save a backup first if you might want it back.</p><button class="btn ghost" id="wipe">Erase progress</button><p class="small muted" id="wp"></p></div>`,"settings");
   app.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const [,,mn,mx]=CFG.find(c=>c[0]===b.dataset.k);S.cfg[b.dataset.k]=Math.min(mx,Math.max(mn,S.cfg[b.dataset.k]+(+b.dataset.d)));save();settings();});
-  app.querySelectorAll("[data-rate]").forEach(b=>b.onclick=()=>{S.cfg.rate=+b.dataset.rate;save();settings();});
   $("defaults").onclick=()=>{S.cfg={...fresh().cfg};save();settings();};
   $("exp").onclick=()=>{const blob=new Blob([JSON.stringify(S)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="latin-backup-"+today()+".json";document.body.appendChild(a);a.click();a.remove();$("bk").textContent="Saved to your Downloads.";};
   $("imp").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(!o||typeof o!=="object"||!o.cases)throw 0;S=merge(o);save();$("bk").textContent="Restored.";}catch(err){$("bk").textContent="That file isn't a Latin app backup.";}};
