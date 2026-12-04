@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Faria Curriculum</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1f3a4b"><link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: one narrow column, phone first. Latin set large in a serif; controls in a sans. */
+  --bg:#eceeed; --surface:#f8f9f8; --ink:#1c2226; --muted:#5d686e; --line:#cfd5d4;
+  --accent:#1f4f6b; --accent-ink:#ffffff; --accent-soft:#d9e6ee;
+  --good:#22695c; --good-soft:#d6ebe5; --bad:#a23a2b; --bad-soft:#f3dcd7;
+  --latin:"EB Garamond", "Iowan Old Style", Georgia, serif;
+  --ui:"Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14181a; --surface:#1d2326; --ink:#e8ecec; --muted:#9aa6aa; --line:#333c40;
+    --accent:#8fc3e0; --accent-ink:#0f2330; --accent-soft:#1e3340;
+    --good:#74c7b4; --good-soft:#1d3a34; --bad:#ec9584; --bad-soft:#43231d;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14181a; --surface:#1d2326; --ink:#e8ecec; --muted:#9aa6aa; --line:#333c40;
+  --accent:#8fc3e0; --accent-ink:#0f2330; --accent-soft:#1e3340;
+  --good:#74c7b4; --good-soft:#1d3a34; --bad:#ec9584; --bad-soft:#43231d;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:17px;line-height:1.45;-webkit-text-size-adjust:100%}
+#app{max-width:580px;margin:0 auto;padding:18px 16px 56px;display:flex;flex-direction:column;gap:16px}
+h1,h2,h3{margin:0;text-wrap:balance}
+h1{font-family:var(--latin);font-weight:500;font-size:34px;letter-spacing:.01em}
+h2{font-size:21px;font-weight:700}
+h3{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+p{margin:0}
+.la{font-family:var(--latin);font-size:1.18em}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.stack{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:13px 18px;font-weight:700;min-height:48px}
+.btn.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.back{background:none;border:0;padding:8px 0;color:var(--accent);font-weight:700}
+.pill{display:inline-block;font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--line);color:var(--ink);white-space:nowrap}
+.pill.good{background:var(--good-soft);color:var(--good)}
+.pill.now{background:var(--accent-soft);color:var(--accent)}
+.tile{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-height:64px}
+.tile:disabled{opacity:.55;cursor:not-allowed}
+.tile .t{font-weight:700}
+.next{border-left:5px solid var(--accent)}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);width:0}
+.timer>i{background:var(--good);width:100%}
+.prompt{text-align:center;padding:22px 8px 14px}
+.prompt .big{font-family:var(--latin);font-size:38px;line-height:1.2;overflow-wrap:anywhere}
+.prompt .sent{font-family:var(--latin);font-size:27px;line-height:1.3}
+.prompt .ask{font-weight:700;margin-bottom:6px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts.one{grid-template-columns:1fr}
+.opts.syl{display:flex;justify-content:center;flex-wrap:wrap;gap:6px}
+.opt{background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:14px 10px;min-height:58px;font-size:18px;overflow-wrap:anywhere}
+.opt.la{font-size:24px}
+.opts.syl .opt{min-width:58px;font-size:28px;padding:12px 14px}
+.opt.right{border-color:var(--good);background:var(--good-soft);color:var(--good);font-weight:700}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+.opt kbd{font-family:var(--ui);font-size:11px;color:var(--muted);margin-right:6px}
+.why{border-left:4px solid var(--bad);background:var(--bad-soft);padding:10px 12px;border-radius:0 8px 8px 0}
+.why.ok{border-color:var(--good);background:var(--good-soft)}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:6px 7px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:12px;color:var(--muted);font-weight:700}
+td.la{font-size:19px}
+tr.new td{background:var(--accent-soft)}
+b.e{color:var(--accent);font-weight:600}
+.score{font-family:var(--latin);font-size:64px;line-height:1;text-align:center}
+.listen{display:none}
+body.has-tts .listen{display:inline-flex;align-items:center;justify-content:center}
+body.has-tts .no-tts{display:none}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+ul.plain{margin:0;padding-left:20px}
+ul.plain li{margin:4px 0}
+#story{font-family:var(--latin);font-size:23px;line-height:1.65}
+.w{cursor:pointer;border-radius:4px;padding:0 1px}
+.w.on{background:var(--accent-soft);color:var(--accent)}
+textarea{width:100%;min-height:150px;font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px}
+@media (max-width:380px){.prompt .big{font-size:32px}.opt.la{font-size:21px}}
+@media (prefers-reduced-motion:no-preference){.bar>i{transition:width .2s linear}}
+</style>
+<style>.qa{font-family:var(--latin);font-size:22px;line-height:1.4}.ans{border-left:4px solid var(--good);background:var(--good-soft);padding:12px;border-radius:0 8px 8px 0}
+a.link{color:var(--accent);font-weight:700}.done{opacity:.6}pre{white-space:pre-wrap;font:13px/1.45 ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;max-height:260px;overflow:auto}</style>
+</head><body><main id="app"></main>
+<script src="data.js"></script>
+<script>
+"use strict";
+const KEY="faria-app-v1",INT=[0,1,2,4,8,16];
+const fresh=()=>({v:1,unit:1,read:{},recall:{},apply:{},gates:{},log:[]});
+let S=fresh();try{const r=localStorage.getItem(KEY);if(r)S={...fresh(),...JSON.parse(r)};}catch(e){}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+const fmt=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today=()=>fmt(new Date()),addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return fmt(d);};
+const $=id=>document.getElementById(id),app=$("app"),P=FARIA.pillars[0];
+const U=n=>P.units.find(u=>u.n===n);
+const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+function show(h){app.innerHTML=h;window.scrollTo(0,0);}
+const head=(t,back)=>`<div><button class="back" data-go="${back||"home"}">‹ Back</button><h2>${t}</h2></div>`;
+app.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b&&!b.disabled)R[b.dataset.go](b.dataset.arg);});
+function dueCards(){const t=today(),out=[];P.units.filter(u=>u.n<=S.unit).forEach(u=>u.recall.forEach((c,i)=>{const k=u.n+"|"+i,r=S.recall[k];if(!r||r.due<=t)out.push({u,i,k,due:r?r.due:""});}));return out.sort((a,b)=>a.due.localeCompare(b.due));}
+function home(){const u=U(S.unit),due=dueCards().length,rd=u.read.filter((x,i)=>S.read[u.n+"|"+i]).length,ap=u.apply.filter((x,i)=>S.apply[u.n+"|"+i]).length;
+ show(`<header class="stack" style="gap:2px"><h1>Faria</h1><p class="muted">Pillar ${P.n}: ${P.name}. ${P.q}</p></header>
+ <div class="row between"><span>Unit <b>${u.n}</b>: ${u.name}</span><span class="row"><button class="btn ghost sm" data-go="unitStep" data-arg="-1" ${S.unit<=1?"disabled":""}>−</button><button class="btn ghost sm" data-go="unitStep" data-arg="1" ${S.unit>=P.units.length?"disabled":""}>+</button></span></div>
+ <button class="tile next" data-go="drive"><span><span class="small muted">In the car</span><br><span class="t">Listen and talk it through</span><br><span class="small muted">Set it up before you pull out</span></span><span class="pill now">Drive</span></button>
+ <button class="tile" data-go="recall"><span><span class="t">Recall</span><br><span class="small muted">${due} due · answer from memory, then check</span></span><span class="pill ${due?"now":"good"}">${due?"Due":"Clear"}</span></button>
+ <button class="tile" data-go="reading"><span><span class="t">Reading</span><br><span class="small muted">${rd} of ${u.read.length} done this unit</span></span><span class="pill">Open</span></button>
+ <button class="tile" data-go="write"><span><span class="t">Write by hand</span><br><span class="small muted">${ap} of ${u.apply.length} prompts done · exam and gate</span></span><span class="pill">Open</span></button>
+ <button class="tile" data-go="examiner"><span><span class="t">Faria Examiner</span><br><span class="small muted">Send your pages for grading · setup</span></span><span class="pill">Open</span></button>
+ <div class="row between"><span class="small muted">Progress stays on this phone.</span><button class="back" data-go="settings">Backup</button></div>`);}
+function unitStep(d){S.unit=Math.min(P.units.length,Math.max(1,S.unit+(+d)));save();home();}
+function drive(){const u=U(S.unit);
+ show(`${head("In the car")}<div class="card stack"><h3>Before you pull out</h3><p>Pick one: listen to a reading, or talk it through with Claude hands-free. Don't touch the phone once you're moving.</p></div>
+ <div class="card stack"><h3>Listen</h3>${u.read.length?u.read.map(r=>`<p><b>${r[0]}</b><br><span class="small muted">${r[1]}</span><br><a class="link" href="${r[3]}" target="_blank" rel="noopener">Find the LibriVox recording</a></p>`).join(""):"<p class='small muted'>No readings in this unit.</p>"}
+ <p class="small muted">LibriVox readers are volunteers; for English translations that is fine. Download a recording at home to listen with no signal.</p></div>
+ <div class="card stack"><h3>Talk it through</h3><p>Start a voice call with Claude and say:</p><p class="qa">"Faria session, Pillar ${P.n}, Unit ${u.n}. Quiz me from memory, then argue the other side."</p></div>`);}
+function reading(){const u=U(S.unit);
+ show(`${head("Unit "+u.n+" reading")}<p class="muted">${u.about}</p><div class="stack">${u.read.map((r,i)=>{const k=u.n+"|"+i,d=S.read[k];return `<div class="card stack ${d?"done":""}"><b>${r[0]}</b><span class="small">${r[1]}</span><span class="row"><a class="link" href="${r[2]}" target="_blank" rel="noopener">Free text</a><a class="link" href="${r[3]}" target="_blank" rel="noopener">Audio</a></span><button class="btn ${d?"ghost":""} sm" data-go="toggleRead" data-arg="${k}">${d?"Read on "+d+" · undo":"Mark as read"}</button></div>`;}).join("")||"<p>No reading in this unit.</p>"}</div>`);}
+function toggleRead(k){if(S.read[k])delete S.read[k];else S.read[k]=today();save();reading();}
+function recall(){const cards=dueCards().slice(0,12);let i=0,ok=0;
+ if(!cards.length){show(`${head("Recall")}<div class="card"><p>Nothing due. Cards come back on a 1, 2, 4, 8, 16-day schedule.</p></div>`);return;}
+ (function q(){if(i>=cards.length){S.log.unshift({d:today(),t:"Recall",r:ok,n:cards.length});S.log=S.log.slice(0,100);save();
+   show(`${head("Recall done")}<div class="card"><p class="score">${ok}<span class="muted" style="font-size:.5em"> / ${cards.length}</span></p><p class="small muted">Missed cards come back tomorrow.</p></div><button class="btn wide" data-go="home">Done</button>`);return;}
+  const c=cards[i],[qq,aa]=c.u.recall[c.i];
+  show(`${head("Recall "+(i+1)+" of "+cards.length)}<p class="small muted">Unit ${c.u.n}: ${c.u.name}</p><div class="card stack"><p class="qa">${esc(qq)}</p><p class="small muted">Answer out loud or in your head first.</p></div><div id="a" class="stack"><button class="btn wide" id="show">Show answer</button></div>`);
+  $("show").onclick=()=>{$("a").innerHTML=`<p class="ans">${esc(aa)}</p><div class="row"><button class="btn ghost" id="no" style="flex:1">Missed it</button><button class="btn" id="yes" style="flex:1">Got it</button></div>`;
+   const grade=g=>{const r=S.recall[c.k]||{b:0};r.b=g?Math.min(r.b+1,5):0;r.due=addDays(g?INT[r.b]:1);S.recall[c.k]=r;if(g)ok++;save();i++;q();};
+   $("yes").onclick=()=>grade(1);$("no").onclick=()=>grade(0);};})();}
+function write(){const u=U(S.unit);
+ show(`${head("Write by hand")}<p class="muted">Write on paper, then photograph the pages for the Faria Examiner.</p>
+ <div class="stack">${u.apply.map((p,i)=>{const k=u.n+"|"+i,d=S.apply[k];return `<div class="card stack ${d?"done":""}"><p>${esc(p)}</p><button class="btn ${d?"ghost":""} sm" data-go="toggleApply" data-arg="${k}">${d?"Done "+d+" · undo":"Mark done"}</button></div>`;}).join("")}</div>
+ <div class="card stack"><h3>Exam</h3><p>${esc(u.exam)}</p><h3>Gate</h3><p>${esc(u.gate)}</p><button class="btn ${S.gates[u.n]?"ghost":""}" data-go="toggleGate" data-arg="${u.n}">${S.gates[u.n]?"Gate passed "+S.gates[u.n]+" · undo":"Mark gate passed (after the Examiner says so)"}</button></div>`);}
+function toggleApply(k){if(S.apply[k])delete S.apply[k];else S.apply[k]=today();save();write();}
+function toggleGate(n){if(S.gates[n])delete S.gates[n];else S.gates[n]=today();save();write();}
+function examiner(){show(`${head("Faria Examiner")}<div class="card stack"><h3>Sending work</h3><ol class="plain"><li>Photograph each handwritten page, flat and in good light.</li><li>In the Claude app, open the Faria Examiner Project and start a chat.</li><li>Attach the photos and say which unit and which prompt or exam.</li></ol></div>
+ <div class="card stack"><h3>One-time setup</h3><p class="small">In Claude, create a Project named Faria Examiner. Paste the instructions below into its instructions, and add the Six Pillars doc link.</p><pre id="ex">${esc(EXAMINER)}</pre><button class="btn" id="copy">Copy instructions</button><p class="small muted" id="cp"></p></div>`);
+ $("copy").onclick=async()=>{try{await navigator.clipboard.writeText(EXAMINER);$("cp").textContent="Copied.";}catch(e){$("cp").textContent="Select the text above and copy it.";}};}
+function settings(){show(`${head("Backup")}<div class="card stack"><p class="small">Progress lives only on this phone. Save a backup now and then.</p><div class="row"><button class="btn" id="exp">Save backup file</button><label class="btn ghost" style="display:inline-flex;align-items:center">Restore<input type="file" id="imp" accept=".json,application/json" hidden></label></div><p class="small muted" id="bk"></p></div>`);
+ $("exp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="faria-backup-"+today()+".json";document.body.appendChild(a);a.click();a.remove();$("bk").textContent="Saved to Downloads.";};
+ $("imp").onchange=async e=>{try{const o=JSON.parse(await e.target.files[0].text());if(!o.recall)throw 0;S={...fresh(),...o};save();$("bk").textContent="Restored.";}catch(x){$("bk").textContent="That isn't a Faria backup.";}};}
+const R={home,unitStep,drive,reading,toggleRead,recall,write,toggleApply,toggleGate,examiner,settings};
+home();
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script></body></html>
