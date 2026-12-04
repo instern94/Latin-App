@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Latin Mastery</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#6a1f4b">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: one narrow column, phone first. Latin set large in a serif; controls in a sans. */
+  --bg:#eceeed; --surface:#f8f9f8; --ink:#1c2226; --muted:#5d686e; --line:#cfd5d4;
+  --accent:#6a1f4b; --accent-ink:#ffffff; --accent-soft:#eadbe3;
+  --good:#22695c; --good-soft:#d6ebe5; --bad:#a23a2b; --bad-soft:#f3dcd7;
+  --latin:"EB Garamond", "Iowan Old Style", Georgia, serif;
+  --ui:"Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14181a; --surface:#1d2326; --ink:#e8ecec; --muted:#9aa6aa; --line:#333c40;
+    --accent:#dc9bc0; --accent-ink:#22101a; --accent-soft:#3a2431;
+    --good:#74c7b4; --good-soft:#1d3a34; --bad:#ec9584; --bad-soft:#43231d;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14181a; --surface:#1d2326; --ink:#e8ecec; --muted:#9aa6aa; --line:#333c40;
+  --accent:#dc9bc0; --accent-ink:#22101a; --accent-soft:#3a2431;
+  --good:#74c7b4; --good-soft:#1d3a34; --bad:#ec9584; --bad-soft:#43231d;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:17px;line-height:1.45;-webkit-text-size-adjust:100%}
+#app{max-width:580px;margin:0 auto;padding:18px 16px 56px;display:flex;flex-direction:column;gap:16px}
+h1,h2,h3{margin:0;text-wrap:balance}
+h1{font-family:var(--latin);font-weight:500;font-size:34px;letter-spacing:.01em}
+h2{font-size:21px;font-weight:700}
+h3{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+p{margin:0}
+.la{font-family:var(--latin);font-size:1.18em}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.stack{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:13px 18px;font-weight:700;min-height:48px}
+.btn.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.back{background:none;border:0;padding:8px 0;color:var(--accent);font-weight:700}
+.pill{display:inline-block;font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--line);color:var(--ink);white-space:nowrap}
+.pill.good{background:var(--good-soft);color:var(--good)}
+.pill.now{background:var(--accent-soft);color:var(--accent)}
+.tile{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-height:64px}
+.tile:disabled{opacity:.55;cursor:not-allowed}
+.tile .t{font-weight:700}
+.next{border-left:5px solid var(--accent)}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);width:0}
+.timer>i{background:var(--good);width:100%}
+.prompt{text-align:center;padding:22px 8px 14px}
+.prompt .big{font-family:var(--latin);font-size:38px;line-height:1.2;overflow-wrap:anywhere}
+.prompt .sent{font-family:var(--latin);font-size:27px;line-height:1.3}
+.prompt .ask{font-weight:700;margin-bottom:6px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts.one{grid-template-columns:1fr}
+.opts.syl{display:flex;justify-content:center;flex-wrap:wrap;gap:6px}
+.opt{background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:14px 10px;min-height:58px;font-size:18px;overflow-wrap:anywhere}
+.opt.la{font-size:24px}
+.opts.syl .opt{min-width:58px;font-size:28px;padding:12px 14px}
+.opt.right{border-color:var(--good);background:var(--good-soft);color:var(--good);font-weight:700}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+.opt kbd{font-family:var(--ui);font-size:11px;color:var(--muted);margin-right:6px}
+.why{border-left:4px solid var(--bad);background:var(--bad-soft);padding:10px 12px;border-radius:0 8px 8px 0}
+.why.ok{border-color:var(--good);background:var(--good-soft)}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:6px 7px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:12px;color:var(--muted);font-weight:700}
+td.la{font-size:19px}
+tr.new td{background:var(--accent-soft)}
+b.e{color:var(--accent);font-weight:600}
+.score{font-family:var(--latin);font-size:64px;line-height:1;text-align:center}
+.listen{display:none}
+body.has-tts .listen{display:inline-flex;align-items:center;justify-content:center}
+body.has-tts .no-tts{display:none}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+ul.plain{margin:0;padding-left:20px}
+ul.plain li{margin:4px 0}
+#story{font-family:var(--latin);font-size:23px;line-height:1.65}
+.w{cursor:pointer;border-radius:4px;padding:0 1px}
+.w.on{background:var(--accent-soft);color:var(--accent)}
+textarea{width:100%;min-height:150px;font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px}
+@media (max-width:380px){.prompt .big{font-size:32px}.opt.la{font-size:21px}}
+@media (prefers-reduced-motion:no-preference){.bar>i{transition:width .2s linear}}
+.apps{max-width:580px;margin:0 auto;padding:12px 16px 0;display:flex;gap:6px;font-family:var(--ui);font-size:14px}.apps a{flex:1;text-align:center;padding:7px 0;border:1px solid var(--line);border-radius:999px;color:var(--muted);text-decoration:none;background:var(--surface)}.apps a[aria-current]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+</style>
+</head>
+<body><nav class="apps" aria-label="Apps"><a href="../latin/" aria-current="page">Latin</a><a href="../faria/">Faria</a><a href="../fitness/">Workouts</a></nav>
+<main id="app"></main>
+<script src="data/vocab.js"></script>
+<script src="data/ch03-10.js"></script>
+<script src="data/ch11-16.js"></script>
+<script src="data/ch17-22.js"></script>
+<script>
+"use strict";
+/* ================= DATA ================= */
+const CASES=[
+ {k:"nom",n:"Nominative",job:"The subject: who or what the sentence is about. Also what the subject is said to be, after est and sunt.",
+  ex:[["Sicili<b class=e>a</b> īnsul<b class=e>a</b> est.","Sicily is an island."],["Nīl<b class=e>us</b> et Rhēn<b class=e>us</b> fluvi<b class=e>ī</b> sunt.","The Nile and the Rhine are rivers."]]},
+ {k:"acc",n:"Accusative",job:"The direct object: the thing the verb acts on. Also used after many prepositions (ad, per, ante, post).",
+  ex:[["Puella ros<b class=e>am</b> videt.","The girl sees the rose."],["Dominus serv<b class=e>ōs</b> vocat.","The master calls the slaves."]]},
+ {k:"gen",n:"Genitive",job:"Of: owner, or the whole that something belongs to.",
+  ex:[["Numerus prōvinci<b class=e>ārum</b> magnus est.","The number of provinces is large."],["Syllaba prīma vocābul<b class=e>ī</b>.","The first syllable of the word."]]},
+ {k:"dat",n:"Dative",job:"To or for: the person who receives or benefits.",
+  ex:[["Dominus serv<b class=e>ō</b> pecūniam dat.","The master gives money to the slave."],["Puer puell<b class=e>ae</b> rosam dat.","The boy gives a rose to the girl."]]},
+ {k:"abl",n:"Ablative",job:"With prepositions in, ex, ab, cum, sine: where, from where, with whom. Alone: by what means.",
+  ex:[["Rōma in Itali<b class=e>ā</b> est.","Rome is in Italy."],["In imperi<b class=e>ō</b> Rōmān<b class=e>ō</b> multae prōvinciae sunt.","There are many provinces in the Roman empire."]]}
+];
+const NUM=["singular","plural"];
+// endings[decl][number][case]
+const END={
+ a:[["a","am","ae","ae","ā"],["ae","ās","ārum","īs","īs"]],
+ m:[["us","um","ī","ō","ō"],["ī","ōs","ōrum","īs","īs"]],
+ n:[["um","um","ī","ō","ō"],["a","a","ōrum","īs","īs"]]
+};
+END.c=[["","em","is","ī","e"],["ēs","ēs","um","ibus","ibus"]];END.cn=[["","","is","ī","e"],["a","a","um","ibus","ibus"]];END.i=[["is","em","is","ī","e"],["ēs","ēs","ium","ibus","ibus"]];END.u=[["us","um","ūs","uī","ū"],["ūs","ūs","uum","ibus","ibus"]];END.e=[["ēs","em","ēī","ēī","ē"],["ēs","ēs","ērum","ēbus","ēbus"]];
+const DECL={a:"1st declension, feminine",m:"2nd declension, masculine",n:"2nd declension, neuter",c:"3rd declension, consonant stem",cn:"3rd declension, neuter",i:"3rd declension, i-stem",u:"4th declension",e:"5th declension"};
+const NOUNS=[
+ ["īnsul","a","island"],["prōvinci","a","province"],["litter","a","letter"],["syllab","a","syllable"],
+ ["fluvi","m","river"],["numer","m","number"],["ōcean","m","ocean"],
+ ["oppid","n","town"],["imperi","n","empire"],["vocābul","n","word"],["capitul","n","chapter"],["exempl","n","example"]
+].map(([stem,d,en])=>({stem,d,en,nom:stem+END[d][0][0]}));
+const NOUNS12=NOUNS.slice();
+[["pāstōr","c","shepherd","pāstor"],["homin","c","human being","homō"],["rēg","c","king","rēx"],["mīlit","c","soldier","mīles"],["corpor","cn","body","corpus"],["nōmin","cn","name","nōmen"],["flūmin","cn","river","flūmen"],["ov","i","sheep","ovis"],["cīv","i","citizen","cīvis"],["nāv","i","ship","nāvis"],["man","u","hand","manus"],["exercit","u","army","exercitus"],["frūct","u","fruit","frūctus"],["di","e","day","diēs"],["faci","e","face","faciēs"]].forEach(([stem,d,en,nom])=>NOUNS.push({stem,d,en,nom}));
+const form=(noun,c,n)=>(n===0&&(c===0||(c===1&&noun.d==="cn")))?noun.nom:noun.stem+END[noun.d][n][c];
+/* verbs */
+const PERS=["1st person singular","2nd person singular","3rd person singular","1st person plural","2nd person plural","3rd person plural"];
+const VERBS=[{p:"vocāre",en:"call",c:1,s:"voc",pf:"vocāv"},{p:"habēre",en:"have",c:2,s:"hab",pf:"habu"},{p:"legere",en:"read",c:3,s:"leg",pf:"lēg"},{p:"audīre",en:"hear",c:4,s:"aud",pf:"audīv"},{p:"esse",en:"be",c:0,pf:"fu"}];
+const TENSES={pa:"Present active",pp:"Present passive",ia:"Imperfect active",ip:"Imperfect passive",fa:"Future active",fp:"Future passive",pf:"Perfect active",pl:"Pluperfect active",fpf:"Future perfect active",sp:"Present subjunctive",si:"Imperfect subjunctive",spf:"Perfect subjunctive",spl:"Pluperfect subjunctive"};
+const ESSE={pa:["sum","es","est","sumus","estis","sunt"],ia:["eram","erās","erat","erāmus","erātis","erant"],fa:["erō","eris","erit","erimus","eritis","erunt"],sp:["sim","sīs","sit","sīmus","sītis","sint"],si:["essem","essēs","esset","essēmus","essētis","essent"]};
+const VE={pa:{1:["ō","ās","at","āmus","ātis","ant"],2:["eō","ēs","et","ēmus","ētis","ent"],3:["ō","is","it","imus","itis","unt"],4:["iō","īs","it","īmus","ītis","iunt"]},
+ pp:{1:["or","āris","ātur","āmur","āminī","antur"],2:["eor","ēris","ētur","ēmur","ēminī","entur"],3:["or","eris","itur","imur","iminī","untur"],4:["ior","īris","ītur","īmur","īminī","iuntur"]},
+ fa:{3:["am","ēs","et","ēmus","ētis","ent"],4:["iam","iēs","iet","iēmus","iētis","ient"]},fp:{3:["ar","ēris","ētur","ēmur","ēminī","entur"],4:["iar","iēris","iētur","iēmur","iēminī","ientur"]},
+ sp:{1:["em","ēs","et","ēmus","ētis","ent"],2:["eam","eās","eat","eāmus","eātis","eant"],3:["am","ās","at","āmus","ātis","ant"],4:["iam","iās","iat","iāmus","iātis","iant"]}};
+const TH={1:"ā",2:"ē",3:"ē",4:"iē"},INF={1:"ār",2:"ēr",3:"er",4:"īr"};
+function vform(v,t,k){
+  if(v.c===0){if(ESSE[t])return ESSE[t][k];}
+  if(["pf","pl","fpf","spf","spl"].includes(t)){const E={pf:["ī","istī","it","imus","istis","ērunt"],pl:["eram","erās","erat","erāmus","erātis","erant"],fpf:["erō","eris","erit","erimus","eritis","erint"],spf:["erim","erīs","erit","erīmus","erītis","erint"],spl:["issem","issēs","isset","issēmus","issētis","issent"]};return v.pf+E[t][k];}
+  if(v.c===0)return null;
+  if(t==="ia")return v.s+TH[v.c]+["bam","bās","bat","bāmus","bātis","bant"][k];
+  if(t==="ip")return v.s+TH[v.c]+["bar","bāris","bātur","bāmur","bāminī","bantur"][k];
+  if((t==="fa"||t==="fp")&&v.c<3)return v.s+(v.c===1?"ā":"ē")+(t==="fa"?["bō","bis","bit","bimus","bitis","bunt"]:["bor","beris","bitur","bimur","biminī","buntur"])[k];
+  if(t==="si")return v.s+INF[v.c]+["em","ēs","et","ēmus","ētis","ent"][k];
+  return VE[t]&&VE[t][v.c]?v.s+VE[t][v.c][k]:null;
+}
+const cellName=(c,n)=>CASES[c].n+" "+NUM[n];
+
+const VOCAB=[
+ ["fluvius","river"],["īnsula","island"],["oppidum","town"],["ōceanus","ocean"],["imperium","empire"],
+ ["prōvincia","province"],["numerus","number"],["littera","letter"],["vocābulum","word"],["capitulum","chapter"],
+ ["syllaba","syllable"],["exemplum","example"],["pēnsum","task, exercise"],
+ ["magnus","big"],["parvus","small"],["Graecus","Greek"],["Rōmānus","Roman"],["Latīnus","Latin"],
+ ["multī","many"],["paucī","few"],["ūnus","one"],["duo","two"],["trēs","three"],["sex","six"],["mīlle","a thousand"],
+ ["prīmus","first"],["secundus","second"],["tertius","third"],
+ ["est","is"],["sunt","are"],["et","and"],["sed","but"],["quoque","also"],["nōn","not"],["in","in"],
+ ["ubi","where"],["quid","what"],["num","surely not? (expects the answer no)"],["-ne","marks a yes-or-no question"]
+];
+
+// [syllables, stressed index, reason]
+const STRESS=[
+ [["Rō","ma"],0,"two"],[["par","vus"],0,"two"],[["mag","nus"],0,"two"],[["Grae","cus"],0,"two"],
+ [["īn","su","la"],0,"short"],[["flu","vi","us"],0,"short"],[["op","pi","dum"],0,"short"],
+ [["ō","ce","a","nus"],1,"short"],[["im","pe","ri","um"],1,"short"],[["prō","vin","ci","a"],1,"short"],
+ [["nu","me","rus"],0,"short"],[["lit","te","ra"],0,"short"],[["vo","cā","bu","lum"],1,"short"],
+ [["ca","pi","tu","lum"],1,"short"],[["syl","la","ba"],0,"short"],[["ex","em","plum"],1,"pos"],
+ [["Rō","mā","nus"],1,"longv"],[["La","tī","nus"],1,"longv"],[["se","cun","dus"],1,"pos"],[["ter","ti","us"],0,"short"],
+ [["Ger","mā","ni","a"],1,"short"],[["Bri","tan","ni","a"],1,"short"],[["I","ta","li","a"],1,"short"],
+ [["His","pā","ni","a"],1,"short"],[["Gal","li","a"],0,"short"],[["Grae","ci","a"],0,"short"],
+ [["Ae","gyp","tus"],1,"pos"],[["Eu","rō","pa"],1,"longv"],[["Ā","fri","ca"],0,"short"],
+ [["Si","ci","li","a"],1,"short"],[["Sar","di","ni","a"],1,"short"],[["Cor","si","ca"],0,"short"],
+ [["Dā","nu","vi","us"],1,"short"],[["Ti","be","ris"],0,"short"],[["Tūs","cu","lum"],0,"short"],
+ [["Brun","di","si","um"],1,"short"],[["A","ra","bi","a"],1,"short"],[["Sy","ri","a"],0,"short"],
+ [["Me","li","ta"],0,"short"],[["Eu","boe","a"],1,"diph"],[["sin","gu","lā","ris"],2,"longv"],
+ [["plū","rā","lis"],1,"longv"],[["gram","ma","ti","ca"],1,"short"],
+ [["īn","su","lā","rum"],2,"longv"],[["op","pi","dō","rum"],2,"longv"],[["flu","vi","ō","rum"],2,"longv"],
+ [["prō","vin","ci","ā","rum"],3,"longv"],[["nu","me","rō","rum"],2,"longv"]
+];
+const REASON={
+ two:"Two syllables: the stress is always on the first.",
+ longv:"The second-to-last syllable has a long vowel, so it takes the stress.",
+ pos:"The second-to-last syllable ends in a consonant (two consonants follow its vowel), so it is long and takes the stress.",
+ diph:"The second-to-last syllable has a diphthong, so it is long and takes the stress.",
+ short:"The second-to-last syllable is short, so the stress moves back one, to the third from the end."
+};
+
+// [question, options, answer index, why]
+const SOUNDS=[
+ ["How is <span class=la>c</span> pronounced in <span class=la>Sicilia</span>?",["k, as in cat","s, as in city","ch, as in church"],0,"C is always k. Sicilia is si-KI-li-a."],
+ ["How is <span class=la>g</span> pronounced in <span class=la>Germānia</span>?",["Hard, as in get","Soft, as in gem","Silent"],0,"G is always hard."],
+ ["How is <span class=la>v</span> pronounced in <span class=la>parvus</span>?",["w, as in wine","v, as in vine","f, as in fine"],0,"V is the sound w: PAR-wus."],
+ ["How is <span class=la>ae</span> pronounced in <span class=la>Graecia</span>?",["Like eye","Like ee","Like ay in day"],0,"Ae is a diphthong, a + e run together, like English eye."],
+ ["How is <span class=la>au</span> pronounced in <span class=la>paucī</span>?",["Like ow in how","Like aw in law","Like oh"],0,"Au is a diphthong, like ow in how."],
+ ["How is <span class=la>oe</span> pronounced in <span class=la>Euboea</span>?",["Like oy in boy","Like ee","Like oh-ee, two syllables"],0,"Oe is a diphthong, like oy."],
+ ["What does the line over <span class=la>ō</span> in <span class=la>Rōma</span> tell you?",["Hold the vowel about twice as long","Stress this syllable","Pronounce it oo"],0,"A macron marks length, not stress. Length often decides where the stress falls."],
+ ["How is <span class=la>qu</span> pronounced in <span class=la>quoque</span>?",["kw","k","koo, a separate syllable"],0,"Qu is one consonant sound, kw."],
+ ["How is the first <span class=la>i</span> pronounced in <span class=la>iam</span>?",["y, as in yes","j, as in jam","ee, a separate syllable"],0,"I before a vowel at the start of a word is the consonant y."],
+ ["How is <span class=la>s</span> pronounced in <span class=la>īnsula</span>?",["s, as in sun","z, as in rose","sh"],0,"S is always s, never z."],
+ ["How is <span class=la>ti</span> pronounced in <span class=la>tertius</span>?",["t + i, as written","sh","ts"],0,"T is always t: TER-ti-us."],
+ ["How is <span class=la>ll</span> pronounced in <span class=la>Gallia</span>?",["Held longer: Gal-lia","Like a single l","Like y"],0,"Double consonants are both sounded. The first one closes its syllable."],
+ ["How is <span class=la>y</span> pronounced in <span class=la>Syria</span>?",["Like French u or German ü","Like eye","Like ee, exactly as i"],0,"Y is a Greek letter: say ee with rounded lips."],
+ ["How is <span class=la>ch</span> pronounced in <span class=la>pulcher</span>?",["k with a puff of breath","ch, as in church","sh"],0,"Ch, ph and th are k, p and t followed by breath."],
+ ["How is short <span class=la>e</span> pronounced in <span class=la>et</span>?",["As in pet","As in me","As in they"],0,"Short e as in pet. Long ē is the same quality held longer, close to the vowel of they."],
+ ["How is long <span class=la>ū</span> pronounced in <span class=la>ūnus</span>?",["oo, as in rude","u, as in cut","yoo, as in unit"],0,"Long ū as in rude, short u as in put. Never yoo."],
+ ["How is <span class=la>eu</span> pronounced in <span class=la>Eurōpa</span>?",["e + u run together in one syllable","yoo","oy"],0,"Eu is a diphthong: short e gliding into u."],
+ ["How many syllables does <span class=la>prōvinciae</span> have?",["Four: prō-vin-ci-ae","Five: prō-vin-ci-a-e","Three: prō-vin-ciae"],0,"Ae is one syllable. Each other vowel is its own."]
+];
+
+// [sentence with ___, options, answer index, why]
+const PATTERNS=[
+ ["Rōma in Italiā ___.",["est","sunt"],0,"One subject, so est."],
+ ["Rōma et Tūsculum in Italiā ___.",["est","sunt"],1,"Two subjects, so sunt."],
+ ["Nīlus fluvius ___ est.",["magnus","magna","magnum"],0,"Fluvius ends in -us, so the adjective ends in -us."],
+ ["Sicilia īnsula ___ est.",["magnus","magna","magnum"],1,"Īnsula ends in -a, so the adjective ends in -a."],
+ ["Brundisium oppidum ___ est.",["magnus","magna","magnum"],2,"Oppidum ends in -um, so the adjective ends in -um."],
+ ["Nīlus et Rhēnus fluviī ___ sunt.",["magnī","magnae","magna"],0,"Fluviī is plural in -ī, so the adjective ends in -ī."],
+ ["Corsica et Sardinia īnsulae ___ sunt.",["magnī","magnae","magna"],1,"Īnsulae is plural in -ae, so the adjective ends in -ae."],
+ ["Sparta et Tūsculum oppida ___ sunt.",["parvī","parvae","parva"],2,"Oppida is plural in -a, so the adjective ends in -a."],
+ ["Rhēnus in ___ est.",["Germānia","Germāniā","Germāniam"],1,"After in, where something is: long -ā."],
+ ["Nīlus in ___ est.",["Āfrica","Āfricā","Āfricam"],1,"After in, where something is: long -ā."],
+ ["Hispānia in ___ est.",["Eurōpa","Eurōpā","Eurōpam"],1,"After in, where something is: long -ā."],
+ ["Sparta oppidum ___ est.",["Graecus","Graeca","Graecum"],2,"The adjective follows oppidum, not Sparta: -um."],
+ ["Tiberis fluvius ___ est.",["parvus","parva","parvum"],0,"The adjective follows fluvius: -us."],
+ ["Crēta īnsula ___ est.",["Graecus","Graeca","Graecum"],1,"Īnsula ends in -a, so Graeca."],
+ ["Melita īnsula ___ est.",["parvus","parva","parvum"],1,"Īnsula ends in -a, so parva."],
+ ["In Graeciā ___ oppida sunt.",["multī","multae","multa"],2,"Oppida is plural in -a, so multa."],
+ ["In Italiā multī ___ sunt.",["fluvius","fluviī","fluvia"],1,"Multī and sunt are plural, so fluviī."],
+ ["In ōceanō multae ___ sunt.",["īnsula","īnsulae","īnsulī"],1,"Multae and sunt are plural, so īnsulae."],
+ ["Britannia ___ magna est.",["īnsula","īnsulae","oppidum"],0,"Est is singular and magna ends in -a, so īnsula."],
+ ["___ est Rōma? Rōma in Italiā est.",["Ubi","Num","Quid"],0,"The answer gives a place, so the question is Ubi, where."],
+ ["___ Crēta oppidum est? Crēta oppidum nōn est.",["Ubi","Num","Quid"],1,"Num expects the answer no."],
+ ["A et B litterae ___ sunt.",["Latīnī","Latīnae","Latīna"],1,"Litterae is plural in -ae, so Latīnae."],
+ ["I et II numerī ___ sunt.",["Rōmānī","Rōmānae","Rōmāna"],0,"Numerī is plural in -ī, so Rōmānī."],
+ ["Fluvius et oppidum vocābula ___ sunt.",["Latīnī","Latīnae","Latīna"],2,"Vocābula is plural in -a, so Latīna."],
+ ["III numerus ___ est.",["Rōmānus","Rōmāna","Rōmānum"],0,"Numerus ends in -us, so Rōmānus."],
+ ["In vocābulō ‘nōn’ trēs ___ sunt.",["littera","litterae","litterī"],1,"Trēs and sunt are plural, so litterae."],
+ ["Imperium Rōmānum ___ est.",["magnus","magna","magnum"],2,"Imperium ends in -um, so magnum."],
+ ["In imperiō ___ multae prōvinciae sunt.",["Rōmānus","Rōmānō","Rōmānum"],1,"The adjective matches imperiō after in: -ō."],
+ ["Gallia et Hispānia prōvinciae ___ sunt.",["Rōmānī","Rōmānae","Rōmāna"],1,"Prōvinciae is plural in -ae, so Rōmānae."],
+ ["Corsica īnsula est. Sardinia ___ īnsula est.",["ubi","quoque","num"],1,"Quoque, also: Sardinia is an island too."]
+];
+
+const VOCAB2=[
+ ["vir","man, husband"],["fēmina","woman"],["puer","boy"],["puella","girl"],["familia","household, family"],
+ ["pater","father"],["māter","mother"],["fīlius","son"],["fīlia","daughter"],["līberī","children"],
+ ["servus","slave (male)"],["dominus","master"],["ancilla","slave (female)"],["domina","mistress"],
+ ["liber","book"],["titulus","title"],["pāgina","page"],["antīquus","old, ancient"],["novus","new"],
+ ["cēterī","the others, the rest"],["meus","my"],["tuus","your"],["centum","a hundred"],
+ ["-que","and (attached to the second word)"],["quis","who (masculine)"],["quae","who (feminine)"],["cuius","whose"],["quot","how many"]
+];
+const VOCAB_CH={1:VOCAB,2:VOCAB2};
+const MAXCH=35;
+// [before, stem, after, endings, answer index, case index, why]
+const FILL=[
+ ["","Corsic"," īnsula est.",["a","am","ae"],0,0,"Subject of est: nominative singular, -a."],
+ ["","Nīl"," fluvius est.",["us","um","ī"],0,0,"Subject of est: nominative singular, -us."],
+ ["","Brundisi"," oppidum est.",["um","us","a"],0,0,"Neuter subject: nominative singular, -um."],
+ ["Nīlus et Rhēnus ","fluvi"," sunt.",["ī","us","ōs"],0,0,"After sunt, describing two subjects: nominative plural, -ī."],
+ ["Sicilia et Sardinia ","īnsul"," sunt.",["ae","a","ās"],0,0,"After sunt: nominative plural, -ae."],
+ ["Sparta et Tūsculum ","oppid"," sunt.",["a","um","ī"],0,0,"Neuter nominative plural, -a."],
+ ["Iūlius vir ","Rōmān"," est.",["us","um","ī"],0,0,"Matches vir, the subject: nominative singular, -us."],
+ ["Aemilia ","fēmin"," est.",["a","am","ae"],0,0,"After est: nominative singular, -a."],
+ ["Puella ","ros"," videt.",["am","a","ae"],0,1,"What she sees, the object: accusative singular, -am."],
+ ["Dominus ","serv"," vocat.",["um","us","ō"],0,1,"The one called, the object: accusative singular, -um."],
+ ["Iūlius ","Aemili"," amat.",["am","a","ae"],0,1,"The one loved, the object: accusative singular, -am."],
+ ["Mārcus ","Quīnt"," pulsat.",["um","us","ī"],0,1,"The one hit, the object: accusative singular, -um."],
+ ["Puer ","oppid"," videt.",["um","ō","ī"],0,1,"Neuter object: accusative singular, -um."],
+ ["Aemilia multās ","ros"," habet.",["ās","ae","a"],0,1,"Object, plural, matching multās: -ās."],
+ ["Iūlius multōs ","serv"," habet.",["ōs","ī","us"],0,1,"Object, plural, matching multōs: -ōs."],
+ ["Puer magna ","oppid"," videt.",["a","um","ōs"],0,1,"Neuter object, plural, matching magna: -a."],
+ ["Iūlius pater ","Mārc"," est.",["ī","us","um"],0,2,"Father of Marcus: genitive singular, -ī."],
+ ["Aemilia māter ","Iūli"," est. Iūlia fīlia est.",["ae","a","am"],0,2,"Mother of Julia: genitive singular, -ae."],
+ ["Mēdus servus ","domin"," est.",["ī","us","um"],0,2,"Slave of the master: genitive singular, -ī."],
+ ["Numerus ","serv"," magnus est.",["ōrum","ōs","īs"],0,2,"The number of slaves: genitive plural, -ōrum."],
+ ["Numerus ","ancill"," parvus est.",["ārum","ās","īs"],0,2,"The number of slave-women: genitive plural, -ārum."],
+ ["Syllaba prīma ","vocābul","",["ī","um","ō"],0,2,"The first syllable of the word: genitive singular, -ī."],
+ ["Titulus ","capitul"," secundī.",["ī","um","ō"],0,2,"The title of the chapter, matching secundī: genitive singular, -ī."],
+ ["Dominus ","serv"," pecūniam dat.",["ō","um","ī"],0,3,"The one who receives: dative singular, -ō."],
+ ["Puer ","puell"," rosam dat.",["ae","am","ā"],0,3,"The one who receives: dative singular, -ae."],
+ ["Iūlius ","Aemili"," rosās dat.",["ae","am","ā"],0,3,"The one who receives: dative singular, -ae."],
+ ["Dominus ","serv"," suīs pecūniam dat.",["īs","ōs","ī"],0,3,"Those who receive, matching suīs: dative plural, -īs."],
+ ["Aemilia ","ancill"," suīs māla dat.",["īs","ās","ae"],0,3,"Those who receive, matching suīs: dative plural, -īs."],
+ ["Mārcus ","amīc"," librum dat.",["ō","um","us"],0,3,"The one who receives: dative singular, -ō."],
+ ["Pater ","fīli"," mālum dat.",["ō","um","us"],0,3,"The one who receives: dative singular, -ō."],
+ ["Rōma in ","Itali"," est.",["ā","a","am"],0,4,"After in, where: ablative singular, long -ā."],
+ ["Nīlus in ","Āfric"," est.",["ā","a","am"],0,4,"After in, where: ablative singular, long -ā."],
+ ["In ","imperi"," Rōmānō multae prōvinciae sunt.",["ō","um","ī"],0,4,"After in, matching Rōmānō: ablative singular, -ō."],
+ ["In ","oppid"," multī virī sunt.",["ō","um","a"],0,4,"After in, where: ablative singular, -ō."],
+ ["Iūlius in ","vīll"," habitat.",["ā","a","am"],0,4,"After in, where: ablative singular, long -ā."],
+ ["Aemilia cum ","Iūli"," in vīllā est.",["ō","um","us"],0,4,"After cum: ablative singular, -ō."],
+ ["In ","īnsul"," Graecīs multa oppida sunt.",["īs","ās","ae"],0,4,"After in, matching Graecīs: ablative plural, -īs."],
+ ["Dominus cum ","serv"," suīs venit.",["īs","ōs","ī"],0,4,"After cum, matching suīs: ablative plural, -īs."],
+ ["Puella sine ","ros"," est.",["īs","ās","ae"],0,4,"After sine: ablative plural, -īs."]
+];
+const INT=[0,1,2,4,8,16]; // days until a word comes back, by box
+
+/* Stories: input for the Read block. [word] in a card marks the target word. */
+const STORIES=[
+ {id:"c1a",ch:1,title:"Mappa",
+  text:"Ecce mappa. In mappā Italia est. Italia nōn īnsula est. Sicilia īnsula est. Sicilia magna īnsula est, sed Melita parva īnsula est. Corsica et Sardinia quoque īnsulae sunt. In Italiā multī fluviī sunt. Tiberis fluvius Rōmānus est. Ubi est Rōma? Rōma in Italiā est. Rōma nōn parvum oppidum est, sed magnum. Tūsculum oppidum parvum est. Num Tūsculum in Graeciā est? Tūsculum in Graeciā nōn est, sed in Italiā. In Graeciā multa oppida Graeca sunt: Sparta et Athēnae.",
+  qs:[["Estne Sicilia īnsula?",["Sicilia īnsula est.","Sicilia īnsula nōn est."],0,"Sicilia magna īnsula est."],
+      ["Estne Melita īnsula magna?",["Melita īnsula parva est.","Melita īnsula magna est."],0,"Sicilia magna īnsula est, sed Melita parva īnsula est."],
+      ["Quid est Tiberis?",["Fluvius Rōmānus.","Oppidum Rōmānum.","Īnsula Graeca."],0,"Tiberis fluvius Rōmānus est."],
+      ["Ubi est Tūsculum?",["In Italiā.","In Graeciā.","In Siciliā."],0,"Tūsculum in Graeciā nōn est, sed in Italiā."]],
+  cards:[["Sicilia [magna] īnsula est, sed Melita parva īnsula est.",["big","small","Greek","many"],0,"Magna, big, matches īnsula."],
+         ["In Italiā multī [fluviī] sunt.",["rivers","a river","towns","islands"],0,"Fluviī is nominative plural: rivers."],
+         ["Ubi est Rōma? Rōma in [Italiā] est.",["in Italy: ablative after in","Italy, the subject","of Italy"],0,"After in, where something is: ablative, long -ā."],
+         ["[Num] Tūsculum in Graeciā est?",["surely not? (expects no)","where?","what?"],0,"Num asks a question that expects the answer no."]]},
+ {id:"c1b",ch:1,title:"Fluviī et īnsulae",
+  text:"Nīlus fluvius magnus est. Nīlus in Āfricā est, nōn in Eurōpā. Rhēnus quoque fluvius magnus est. Ubi est Rhēnus? Rhēnus in Germāniā est. Dānuvius quoque in Germāniā est. In Hispāniā et in Galliā multī fluviī sunt. Britannia magna īnsula est. In ōceanō multae īnsulae sunt, sed paucae īnsulae magnae sunt. Crēta et Rhodus īnsulae Graecae sunt.",
+  qs:[["Ubi est Nīlus?",["In Āfricā.","In Eurōpā.","In Germāniā."],0,"Nīlus in Āfricā est, nōn in Eurōpā."],
+      ["Estne Britannia īnsula parva?",["Britannia īnsula magna est.","Britannia īnsula parva est."],0,"Britannia magna īnsula est."],
+      ["Suntne in Galliā paucī fluviī?",["In Galliā multī fluviī sunt.","In Galliā paucī fluviī sunt."],0,"In Hispāniā et in Galliā multī fluviī sunt."],
+      ["Quid sunt Crēta et Rhodus?",["Īnsulae Graecae.","Oppida Graeca.","Fluviī Graecī."],0,"Crēta et Rhodus īnsulae Graecae sunt."]],
+  cards:[["Nīlus in [Āfricā] est, nōn in Eurōpā.",["in Africa: ablative after in","Africa, the subject","of Africa"],0,"After in, where something is: ablative, long -ā."],
+         ["In ōceanō multae īnsulae sunt, sed [paucae] īnsulae magnae sunt.",["few","many","small","big"],0,"Paucae, few, set against multae, many."],
+         ["Rhēnus [quoque] fluvius magnus est.",["also","but","not","where"],0,"Quoque, also: the Rhine is a big river too."]]},
+ {id:"c2a",ch:2,title:"Familia Iūliī",
+  text:"Iūlius vir Rōmānus est. Aemilia fēmina Rōmāna est. Iūlius et Aemilia in Italiā sunt. Mārcus fīlius Iūliī est, et Quīntus quoque fīlius Iūliī est. Iūlia fīlia Iūliī et Aemiliae est. Iūlia puella parva est. Quot līberī sunt in familiā Iūliī? Trēs līberī sunt: duo fīliī et ūna fīlia. Iūlius pater līberōrum est, Aemilia māter. In familiā multī servī quoque sunt. Mēdus servus est. Cuius servus est Mēdus? Mēdus servus Iūliī est. Iūlius dominus servōrum est, Aemilia domina ancillārum.",
+  qs:[["Quis est Mārcus?",["Fīlius Iūliī.","Servus Iūliī.","Pater Iūliae."],0,"Mārcus fīlius Iūliī est."],
+      ["Quot līberī sunt in familiā Iūliī?",["Trēs.","Duo.","Centum."],0,"Trēs līberī sunt: duo fīliī et ūna fīlia."],
+      ["Cuius servus est Mēdus?",["Iūliī.","Aemiliae.","Mārcī."],0,"Mēdus servus Iūliī est."],
+      ["Quae est Iūlia?",["Fīlia Iūliī et Aemiliae.","Māter līberōrum.","Domina ancillārum."],0,"Iūlia fīlia Iūliī et Aemiliae est."]],
+  cards:[["Mārcus fīlius [Iūliī] est.",["of Julius","Julius","to Julius"],0,"Iūliī is genitive singular: the son of Julius."],
+         ["Iūlius pater [līberōrum] est.",["of the children","the children","children (subject)"],0,"Līberōrum is genitive plural: father of the children."],
+         ["[Cuius] servus est Mēdus?",["whose?","who?","how many?"],0,"Cuius asks whose."],
+         ["Iūlius dominus servōrum est, Aemilia domina [ancillārum].",["of the slave-women","the slave-women","slave-woman"],0,"Ancillārum is genitive plural, ending -ārum."]]},
+ {id:"c2b",ch:2,title:"Liber novus",
+  text:"Ecce liber. Liber nōn antīquus est, sed novus. Titulus librī est ‘Familia Rōmāna’. In librō multa capitula sunt. Capitulum prīmum est ‘Imperium Rōmānum’, capitulum secundum est ‘Familia Rōmāna’. In capitulō secundō multa vocābula nova sunt: ‘fīlius’, ‘fīlia’, ‘servus’, ‘ancilla’. Num ‘familia’ vocābulum Graecum est? ‘Familia’ nōn vocābulum Graecum, sed Latīnum est. Liber meus est. Estne liber tuus novus? Liber tuus antīquus est.",
+  qs:[["Estne liber antīquus?",["Liber nōn antīquus est, sed novus.","Liber antīquus est."],0,"Liber nōn antīquus est, sed novus."],
+      ["Quid est titulus librī?",["‘Familia Rōmāna’.","‘Imperium Rōmānum’.","‘Liber novus’."],0,"Titulus librī est ‘Familia Rōmāna’."],
+      ["Ubi sunt multa vocābula nova?",["In capitulō secundō.","In capitulō prīmō.","In titulō."],0,"In capitulō secundō multa vocābula nova sunt."],
+      ["Num ‘familia’ vocābulum Graecum est?",["‘Familia’ vocābulum Latīnum est.","‘Familia’ vocābulum Graecum est."],0,"Num expects no: ‘familia’ nōn Graecum, sed Latīnum est."]],
+  cards:[["Titulus [librī] est ‘Familia Rōmāna’.",["of the book","the book","in the book","books"],0,"Librī is genitive singular: the title of the book."],
+         ["Liber nōn antīquus est, sed [novus].",["new","old","my","big"],0,"Novus, new, set against antīquus, old."],
+         ["In [capitulō] secundō multa vocābula nova sunt.",["in the chapter: ablative after in","the chapter, the subject","of the chapter"],0,"After in, where: ablative singular, -ō."]]}
+];
+// tap-to-gloss: form -> [vocabulary lemma or "", gloss]
+const GLOSS={
+ "ecce":["","look, here is"],"mappa":["","map"],"mappā":["","map · ablative after in"],"in":["in","in · with the ablative: where"],
+ "italia":["","Italy"],"italiā":["","Italy · ablative after in"],"est":["est","is"],"sunt":["sunt","are"],"nōn":["nōn","not"],
+ "estne":["est","is ...? · -ne asks a yes-or-no question"],
+ "īnsula":["īnsula","island · nominative singular"],"īnsulae":["īnsula","islands · nominative plural (same ending as genitive singular)"],
+ "sicilia":["","Sicily"],"melita":["","Malta"],"corsica":["","Corsica"],"sardinia":["","Sardinia"],"britannia":["","Britain"],"crēta":["","Crete"],"rhodus":["","Rhodes, an island"],
+ "magna":["magnus","big · feminine"],"magnus":["magnus","big · masculine"],"magnum":["magnus","big · neuter"],"magnae":["magnus","big · feminine plural"],
+ "parva":["parvus","small · feminine"],"parvum":["parvus","small · neuter"],
+ "sed":["sed","but"],"et":["et","and"],"quoque":["quoque","also"],
+ "multī":["multī","many · masculine plural"],"multa":["multī","many · neuter plural"],"multae":["multī","many · feminine plural"],"paucae":["paucī","few · feminine plural"],
+ "fluvius":["fluvius","river · nominative singular"],"fluviī":["fluvius","rivers · nominative plural"],
+ "tiberis":["","the Tiber, river of Rome"],"rōmānus":["Rōmānus","Roman · masculine"],"rōmāna":["Rōmānus","Roman · feminine"],"rōmānum":["Rōmānus","Roman · neuter"],
+ "ubi":["ubi","where"],"rōma":["","Rome"],"oppidum":["oppidum","town · nominative singular"],"oppida":["oppidum","towns · nominative plural"],
+ "tūsculum":["","Tusculum, a town near Rome"],"num":["num","surely not? · expects the answer no"],"graeciā":["","Greece · ablative after in"],
+ "graeca":["Graecus","Greek · neuter plural, matching oppida"],"graecae":["Graecus","Greek · feminine plural"],"graecum":["Graecus","Greek · neuter"],
+ "sparta":["","Sparta, a Greek town"],"athēnae":["","Athens · plural in form"],
+ "nīlus":["","the Nile"],"āfricā":["","Africa · ablative after in"],"eurōpā":["","Europe · ablative after in"],"rhēnus":["","the Rhine"],
+ "germāniā":["","Germany · ablative after in"],"dānuvius":["","the Danube"],"hispāniā":["","Spain · ablative after in"],"galliā":["","Gaul · ablative after in"],
+ "ōceanō":["ōceanus","ocean · ablative after in"],
+ "iūlius":["","Julius"],"iūliī":["","of Julius · genitive singular"],"vir":["vir","man"],"aemilia":["","Aemilia"],"aemiliae":["","of Aemilia · genitive singular"],
+ "fēmina":["fēmina","woman"],"mārcus":["","Marcus"],"quīntus":["","Quintus"],"iūlia":["","Julia"],
+ "fīlius":["fīlius","son"],"fīliī":["fīlius","sons · nominative plural"],"fīlia":["fīlia","daughter"],"puella":["puella","girl"],
+ "quot":["quot","how many"],"līberī":["līberī","children"],"līberōrum":["līberī","of the children · genitive plural"],
+ "familia":["familia","household, family"],"familiā":["familia","household · ablative after in"],
+ "trēs":["trēs","three"],"duo":["duo","two"],"ūna":["ūnus","one · feminine"],"pater":["pater","father"],"māter":["māter","mother"],
+ "servus":["servus","slave"],"servī":["servus","slaves · nominative plural"],"servōrum":["servus","of the slaves · genitive plural"],
+ "mēdus":["","Medus, a slave's name"],"cuius":["cuius","whose"],"dominus":["dominus","master"],"domina":["domina","mistress"],
+ "ancilla":["ancilla","slave-woman"],"ancillārum":["ancilla","of the slave-women · genitive plural"],
+ "liber":["liber","book"],"librī":["liber","of the book · genitive singular"],"librō":["liber","book · ablative after in"],
+ "antīquus":["antīquus","old"],"novus":["novus","new"],"nova":["novus","new · neuter plural"],"titulus":["titulus","title"],
+ "capitulum":["capitulum","chapter"],"capitula":["capitulum","chapters · nominative plural"],"capitulō":["capitulum","chapter · ablative after in"],
+ "prīmum":["prīmus","first · neuter"],"secundum":["secundus","second · neuter"],"secundō":["secundus","second · ablative, matching capitulō"],
+ "imperium":["imperium","empire"],"vocābulum":["vocābulum","word"],"vocābula":["vocābulum","words · nominative plural"],
+ "latīnum":["Latīnus","Latin · neuter"],"meus":["meus","my, mine"],"tuus":["tuus","your, yours"]
+};
+// forms each chapter introduces, as [case, number]
+const CHCELLS={1:[[0,0],[0,1],[4,0]],2:[[2,0],[2,1]],3:[[1,0]],5:[[1,1],[4,1]],7:[[3,0],[3,1]]};
+const CHDECL={1:["a","m","n"],9:["c","i"],11:["cn"],12:["u"],13:["e"]};
+const ALL6=[0,1,2,3,4,5];
+const VCH={1:[["pa",[2,5],[4]]],3:[["pa",[2],[0,1,2,3]]],5:[["pa",[5],[0,1,2,3]]],6:[["pp",[2,5],[0,1,2,3]]],15:[["pa",[0,1,3,4],[0,1,2,3,4]]],17:[["pp",[0,1,3,4],[0,1,2,3]]],19:[["ia",ALL6,[0,1,2,3,4]],["ip",ALL6,[0,1,2,3]]],20:[["fa",ALL6,[0,1,2,3,4]],["fp",ALL6,[0,1,2,3]]],21:[["pf",ALL6,[0,1,2,3,4]]],24:[["pl",ALL6,[0,1,2,3,4]]],27:[["sp",ALL6,[0,1,2,3,4]]],28:[["si",ALL6,[0,1,2,3,4]]],30:[["fpf",ALL6,[0,1,2,3,4]]],32:[["spf",ALL6,[0,1,2,3,4]]],33:[["spl",ALL6,[0,1,2,3,4]]]};
+/* chapter data files: word lists, stories, glosses */
+if(window.VOCABX)Object.keys(VOCABX).forEach(n=>{VOCAB_CH[+n]=VOCABX[n];});
+if(window.CHDATA)Object.keys(CHDATA).sort((a,b)=>a-b).forEach(n=>{const d=CHDATA[n];
+  (d.s||[]).forEach(st=>STORIES.push({id:st.id,ch:+n,title:st.t,text:st.x,gen:1,qs:st.q.map(([q,o,w])=>[q,o,0,w]),cards:st.c.map(([x,o,w])=>[x,o,0,w])}));
+  (d.g||"").split(";").filter(Boolean).forEach(e=>{const [f,l,g]=e.split(">");if(!GLOSS[f])GLOSS[f]=[l||"",g];});});
+const head1=w=>String(w).split(/[,(]/)[0].trim().toLowerCase();
+
+const SOUND_LESSON=[
+ ["Vowels","<ul class=plain><li>Each vowel has one sound, short or long. A macron (<span class=la>ā ē ī ō ū</span>) means hold it about twice as long.</li><li><span class=la>a</span> as in father, <span class=la>e</span> as in pet, <span class=la>i</span> as in pit (long: machine), <span class=la>o</span> as in off (long: the o of note, without a glide), <span class=la>u</span> as in put (long: rude).</li><li>Length is part of the word. <span class=la>īnsula</span> and <span class=la>īnsulā</span> are different forms.</li></ul>"],
+ ["Diphthongs","<ul class=plain><li>Two vowels in one syllable: <span class=la>ae</span> like eye, <span class=la>au</span> like ow in how, <span class=la>oe</span> like oy, <span class=la>eu</span> as e gliding into u.</li><li>A diphthong always counts as long.</li></ul>"],
+ ["Consonants","<ul class=plain><li><span class=la>c</span> is always k. <span class=la>g</span> is always hard. <span class=la>s</span> is always s. <span class=la>t</span> is always t.</li><li><span class=la>v</span> is w. <span class=la>i</span> before a vowel at the start of a word is y. <span class=la>qu</span> is kw.</li><li><span class=la>ch, ph, th</span> are k, p, t with a puff of breath.</li><li>Double consonants are both sounded: <span class=la>Gal-lia</span>, <span class=la>mīl-le</span>.</li></ul>"],
+ ["Where the stress falls","<ul class=plain><li>Two syllables: stress the first. <span class=la><b class=e>Rō</b>ma</span>.</li><li>Three or more: look at the second-to-last syllable. If it is long, stress it. <span class=la>Rō<b class=e>mā</b>nus</span>, <span class=la>se<b class=e>cun</b>dus</span>.</li><li>If it is short, stress the one before it. <span class=la><b class=e>īn</b>sula</span>, <span class=la>im<b class=e>pe</b>rium</span>.</li><li>A syllable is long if it has a long vowel, a diphthong, or ends in a consonant.</li><li>The last syllable is never stressed.</li></ul>"]
+];
+
+/* ================= STATE ================= */
+const KEY="latin-app-v1";
+const fresh=()=>({v:1,updatedAt:0,speak:true,chapter:1,review:[],days:[],sounds:{lesson:false,quizBest:0,stressBest:0},cases:{unlocked:1,best:[0,0,0,0,0],masteryDays:[],masteryBest:0},patterns:{best:0,rounds:0},words:{},log:[],stories:{},cards:{},book:[],cfg:{cards:4,misses:6,words:6,forms:20,secs:3}});
+let S=fresh();
+function merge(o){const f=fresh();if(!o||typeof o!=="object")return f;
+  return {...f,...o,sounds:{...f.sounds,...(o.sounds||{})},cases:{...f.cases,...(o.cases||{})},patterns:{...f.patterns,...(o.patterns||{})},words:{...(o.words||{})},stories:{...(o.stories||{})},cfg:{...f.cfg,...(o.cfg||{})},cards:{...(o.cards||{})},book:Array.isArray(o.book)?o.book:[],log:Array.isArray(o.log)?o.log:[],review:Array.isArray(o.review)?o.review:[],days:Array.isArray(o.days)?o.days:[],chapter:Math.min(Math.max(+o.chapter||1,1),MAXCH)};}
+try{const raw=localStorage.getItem(KEY);if(raw)S=merge(JSON.parse(raw));}catch(e){}
+let docRef=null,syncState="local",writing=false,dirty=false,saveTimer=null;
+function save(){S.updatedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
+  if(docRef){dirty=true;clearTimeout(saveTimer);saveTimer=setTimeout(flush,1200);}}
+async function flush(){if(!docRef||writing||!dirty)return;writing=true;dirty=false;
+  try{await docRef.set(JSON.parse(JSON.stringify(S)));setSync("synced");}catch(e){setSync("local");}
+  writing=false;if(dirty)flush();}
+function setSync(s){syncState=s;const el=document.getElementById("sync");if(el)el.textContent=syncLabel();}
+const syncLabel=()=>"Progress is stored on this phone. Back it up from Settings.";
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}
+
+const fmt=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today=()=>fmt(new Date());
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return fmt(d);};
+function logRun(type,score,total){S.log.unshift({d:today(),type,score,total});S.log=S.log.slice(0,60);}
+
+/* ================= SPEECH ================= */
+const strip=h=>String(h).replace(/<[^>]+>/g,"").replace(/_+/g,"").replace(/^-/,"").trim();
+const esc=t=>String(t).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+function speak(){}
+const listenBtn=()=>"";
+function toggleSpeak(){S.speak=!S.speak;save();home();}
+
+/* ================= HELPERS ================= */
+const $=id=>document.getElementById(id);
+const app=$("app");
+const rnd=n=>Math.floor(Math.random()*n);
+const pick=a=>a[rnd(a.length)];
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
+const sample=(a,n)=>shuffle(a).slice(0,n);
+const pct=(a,b)=>b?Math.round(100*a/b):0;
+let view="home",keyHandler=null,timerId=null;
+function show(html,name){clearInterval(timerId);keyHandler=null;view=name||"";app.innerHTML=html;window.scrollTo(0,0);}
+document.addEventListener("keydown",e=>{if(keyHandler)keyHandler(e);});
+app.addEventListener("click",e=>{const sb=e.target.closest("[data-say]");if(sb){speak(sb.dataset.say);return;}const b=e.target.closest("[data-go]");if(b&&!b.disabled)go(b.dataset.go,b.dataset.arg);});
+const head=(title,back)=>`<div><button class="back" data-go="${back||"home"}">‹ Back</button><h2>${title}</h2></div>`;
+
+/* ================= DRILL ENGINE ================= */
+// item: {ask, big, sent, sub, options:[html], answer, why, la, syl, extraOk}
+function runDrill(cfg){
+  const items=cfg.items;let i=0,right=0,misses=[],locked=false,t0=0;
+  const limit=cfg.limitMs||0;
+  function render(){
+    const it=items[i];locked=false;
+    show(`${head(cfg.title,cfg.back)}
+      <div class="row between small muted"><span>${i+1} of ${items.length}</span><span>${right} right</span></div>
+      <div class="bar"><i style="width:${pct(i,items.length)}%"></i></div>
+      ${limit?`<div class="bar timer"><i id="tbar"></i></div>`:""}
+      <div class="prompt">${it.ask?`<p class="ask">${it.ask}</p>`:""}
+        ${it.big?`<p class="big" lang="la">${it.big}</p>`:""}${it.sent?`<p class="sent" lang="la">${it.sent}</p>`:""}
+        ${it.sub?`<p class="muted small">${it.sub}</p>`:""}</div>
+      <div class="opts ${it.syl?"syl":it.options.length===3||it.long?"one":""}">${it.options.map((o,k)=>`<button class="opt ${it.la?"la":""}" data-k="${k}" ${it.la?'lang="la"':""}>${it.syl?"":`<kbd>${k+1}</kbd>`}${o}</button>`).join("")}</div>
+      <div id="fb" class="stack"></div>`,"drill");
+    app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+    keyHandler=e=>{const n=parseInt(e.key,10);if(!locked&&n>=1&&n<=it.options.length)answer(n-1);
+      else if(locked&&(e.key==="Enter"||e.key===" ")){const nb=$("nextbtn");if(nb){e.preventDefault();nb.click();}}};
+    t0=performance.now();
+    if(limit){const bar=$("tbar");timerId=setInterval(()=>{const left=Math.max(0,1-(performance.now()-t0)/limit);if(bar)bar.style.width=(left*100)+"%";if(left<=0){clearInterval(timerId);if(!locked)answer(-1);}},100);}
+  }
+  function answer(k){
+    if(locked)return;locked=true;clearInterval(timerId);
+    const it=items[i],ms=performance.now()-t0;
+    const ok=k===it.answer&&(!limit||ms<=limit+150);
+    app.querySelectorAll(".opt").forEach(b=>{const n=+b.dataset.k;b.disabled=true;if(n===it.answer)b.classList.add("right");else if(n===k)b.classList.add("wrong");});
+    if(ok)right++;else misses.push(it);
+    if(cfg.onAnswer)cfg.onAnswer(it,ok);
+    const fb=$("fb");
+    if(it.say&&S.speak&&!cfg.fast)speak(it.say);
+    if(ok&&!it.extraOk){setTimeout(next,cfg.fast?350:650);return;}
+    if(cfg.fast){fb.innerHTML=`<p class="why ${ok?"ok":""}">${k===-1?"Out of time. ":""}${it.why||""}</p>`;setTimeout(next,ok?500:1300);return;}
+    fb.innerHTML=`<p class="why ${ok?"ok":""}">${ok?it.extraOk:(it.why||"")}</p><div class="row">${it.say?listenBtn(it.say,"Listen again"):""}<button class="btn" id="nextbtn" style="flex:1">Next</button></div>`;
+    $("nextbtn").onclick=next;
+  }
+  function next(){i++;if(i<items.length)render();else cfg.onDone(right,items.length,misses);}
+  render();
+}
+function result(o){ // {title,back,right,total,passAt,passed,lines:[html],again,missHtml}
+  show(`${head(o.title,o.back)}
+   <div class="card stack"><p class="score">${o.right}<span class="muted" style="font-size:.5em"> / ${o.total}</span></p>
+   <p style="text-align:center"><span class="pill ${o.passed?"good":"now"}">${o.passed?"Passed":"Not yet"}</span> <span class="muted small">Pass mark ${o.passAt} of ${o.total}</span></p>
+   ${(o.lines||[]).map(l=>`<p>${l}</p>`).join("")}</div>
+   ${o.missHtml?`<div class="card stack"><h3>Missed</h3>${o.missHtml}</div>`:""}
+   <div class="row"><button class="btn" data-go="${o.again}" ${o.arg!==undefined?`data-arg="${o.arg}"`:""}>Go again</button><button class="btn ghost" data-go="${o.back}">Done</button></div>`,"result");
+}
+
+/* ================= HOME ================= */
+function wordsKnown(){return VOCAB.filter(([l])=>(S.words[l]||{}).s>=3).length;}
+function mastered(){return S.cases.masteryDays.length>=3;}
+function nextStep(){
+  if(!S.sounds.lesson)return ["soundsLesson","","Learn the sounds","Four short cards on vowels, consonants and stress."];
+  if(S.sounds.quizBest<90)return ["soundsQuiz","","Sounds check","Pass at 90% to move on."];
+  if(S.sounds.stressBest<90)return ["stress","","Stress drill","Tap the stressed syllable. Pass at 90%."];
+  if(S.cases.unlocked<=5&&S.cases.best[S.cases.unlocked-1]<90){const c=S.cases.unlocked-1;return ["caseLesson",c,"The "+CASES[c].n.toLowerCase(),"Learn it, then drill it to 18 of 20."];}
+  if(S.patterns.best<90)return ["patterns","","Pattern spotting","Chapter 1 sentences. Pass at 90%."];
+  if(wordsKnown()<VOCAB.length)return ["words","","Chapter 1 words",wordsKnown()+" of "+VOCAB.length+" known."];
+  if(!mastered())return ["mastery","","Mastery check","50 cells, 3 seconds each. Day "+(S.cases.masteryDays.length+1)+" of 3."];
+  return ["mastery","","Keep it sharp","On-ramp complete. Run a mastery check to stay fast."];
+}
+function home(){
+  const ns=nextStep(),u=S.cases.unlocked,did=S.days.includes(today()),st=pickStory();
+  const soundsDone=S.sounds.quizBest>=90&&S.sounds.stressBest>=90;
+  const casesDone=S.cases.best.every(b=>b>=90);
+  show(`<header class="stack" style="gap:2px"><h1 lang="la">Lingua Latīna</h1><p class="muted">Read first, then drill. Works offline.</p></header>
+  <button class="tile next" data-go="daily"><span><span class="small muted">Today</span><br><span class="t">${did?"Done today. Go again?":"Start today's session"}</span><br><span class="small muted">Read · Review · Forms · about 20 minutes</span><br><span class="small muted">Story: <span lang="la">${st.title}</span> · streak ${streak()} day${streak()===1?"":"s"} · ${reviewCount()} due in review</span></span>${did?`<span class="pill good">Done</span>`:`<span class="pill now">Start</span>`}</button>
+  <div class="row between"><span>Current chapter: <b>${S.chapter}</b> <span class="small muted">sets the stories, words and forms</span></span><span class="row"><button class="btn ghost" data-go="setChapter" data-arg="-1" ${S.chapter<=1?"disabled":""} aria-label="Previous chapter">−</button><button class="btn ghost" data-go="setChapter" data-arg="1" ${S.chapter>=MAXCH?"disabled":""} aria-label="Next chapter">+</button></span></div>
+  <h3>On-ramp</h3>
+  <button class="tile" data-go="${ns[0]}" data-arg="${ns[1]}"><span><span class="small muted">Next on-ramp step</span><br><span class="t">${ns[2]}</span><br><span class="small muted">${ns[3]}</span></span><span class="pill">Open</span></button>
+  <div class="stack">
+   <button class="tile" data-go="sounds"><span><span class="t">1. Sounds and stress</span><br><span class="small muted">Quiz best ${S.sounds.quizBest}% · Stress best ${S.sounds.stressBest}%</span></span>${soundsDone?`<span class="pill good">Passed</span>`:`<span class="pill">Open</span>`}</button>
+   <button class="tile" data-go="cases"><span><span class="t">2. Declensions, case by case</span><br><span class="small muted">${Math.min(u,5)} of 5 cases open · Mastery milestone ${Math.min(S.cases.masteryDays.length,3)} of 3 days</span></span>${mastered()?`<span class="pill good">Mastered</span>`:casesDone?`<span class="pill good">All passed</span>`:`<span class="pill">Open</span>`}</button>
+   <button class="tile" data-go="patterns"><span><span class="t">3. Pattern spotting</span><br><span class="small muted">Best ${S.patterns.best}% · ${S.patterns.rounds} rounds</span></span>${S.patterns.best>=90?`<span class="pill good">Passed</span>`:`<span class="pill">Open</span>`}</button>
+   <button class="tile" data-go="words"><span><span class="t">4. Chapter 1 words</span><br><span class="small muted">${wordsKnown()} of ${VOCAB.length} known</span></span>${wordsKnown()===VOCAB.length?`<span class="pill good">Known</span>`:`<span class="pill">Open</span>`}</button>
+  </div>
+  <h3>More</h3>
+  <div class="stack"><button class="tile" data-go="audio"><span><span class="t">Listening</span><br><span class="small muted">Human-voiced Latin: fables, readings, lessons</span></span><span class="pill">Open</span></button>
+  <button class="tile" data-go="settings"><span><span class="t">Settings and backup</span><br><span class="small muted">Session size, timing, backup and restore</span></span><span class="pill">Open</span></button></div>
+  <div class="row between"><span class="small muted" id="sync">${syncLabel()}</span><button class="back" data-go="report">Progress report</button></div>`,"home");
+}
+
+/* ================= SOUNDS ================= */
+function sounds(){
+  show(`${head("Sounds and stress")}
+  <p class="muted">Restored classical pronunciation, as Familia Rōmāna teaches it. Say every answer aloud. For a model voice, use the human recordings under Listening.</p>
+  <div class="stack">
+   <button class="tile" data-go="soundsLesson"><span class="t">Lesson: four cards</span>${S.sounds.lesson?`<span class="pill good">Read</span>`:`<span class="pill now">Start here</span>`}</button>
+   <button class="tile" data-go="soundsQuiz"><span><span class="t">Sounds check</span><br><span class="small muted">12 questions · pass at 90%</span></span><span class="pill ${S.sounds.quizBest>=90?"good":""}">${S.sounds.quizBest}%</span></button>
+   <button class="tile" data-go="stress"><span><span class="t">Stress drill</span><br><span class="small muted">15 words · tap the stressed syllable</span></span><span class="pill ${S.sounds.stressBest>=90?"good":""}">${S.sounds.stressBest}%</span></button>
+  </div>`,"sounds");
+}
+function soundsLesson(){
+  let i=0;
+  (function card(){
+    const [t,body]=SOUND_LESSON[i];
+    show(`${head("Sounds: "+(i+1)+" of "+SOUND_LESSON.length,"sounds")}<div class="card stack"><h3>${t}</h3>${body}</div>
+     <div class="row">${i?`<button class="btn ghost" id="prev">Previous</button>`:""}<button class="btn" id="nx">${i<SOUND_LESSON.length-1?"Next card":"Finish"}</button></div>`,"lesson");
+    if(i)$("prev").onclick=()=>{i--;card();};
+    $("nx").onclick=()=>{if(i<SOUND_LESSON.length-1){i++;card();}else{S.sounds.lesson=true;save();sounds();}};
+  })();
+}
+function mcItem(q,opts,ans,why,extra){const order=shuffle(opts.map((o,k)=>k));return {...extra,options:order.map(k=>opts[k]),answer:order.indexOf(ans),why};}
+function soundsQuiz(){
+  const items=sample(SOUNDS,12).map(([q,o,a,w])=>mcItem(q,o,a,w,{ask:q,long:true}));
+  runDrill({title:"Sounds check",back:"sounds",items,onDone(r,t,m){const p=pct(r,t);S.sounds.quizBest=Math.max(S.sounds.quizBest,p);logRun("Sounds check",r,t);save();
+    result({title:"Sounds check",back:"sounds",right:r,total:t,passAt:Math.ceil(t*.9),passed:p>=90,again:"soundsQuiz",missHtml:m.map(x=>`<p>${x.ask}<br><span class="muted small">${x.why}</span></p>`).join("")});}});
+}
+function stress(){
+  const items=sample(STRESS,15).map(([syl,idx,why])=>({ask:"Tap the stressed syllable",sub:"Say it aloud first.",options:syl,answer:idx,la:true,syl:true,say:syl.join(""),
+    why:`<span class="la">${syl.map((s,k)=>k===idx?`<b class=e>${s}</b>`:s).join("·")}</span>. ${REASON[why]}`}));
+  runDrill({title:"Stress drill",back:"sounds",items,onDone(r,t,m){const p=pct(r,t);S.sounds.stressBest=Math.max(S.sounds.stressBest,p);logRun("Stress drill",r,t);save();
+    result({title:"Stress drill",back:"sounds",right:r,total:t,passAt:Math.ceil(t*.9),passed:p>=90,again:"stress",missHtml:m.map(x=>`<p>${x.why}</p>`).join("")});}});
+}
+
+/* ================= CASES ================= */
+function endingsTable(upTo,hl){
+  const rows=[];for(let c=0;c<=upTo;c++){rows.push(`<tr class="${c===hl?"new":""}"><th>${CASES[c].n.slice(0,3)}.</th>${["a","m","n"].map(d=>`<td class="la" lang="la">-${END[d][0][c]}</td><td class="la" lang="la">-${END[d][1][c]}</td>`).join("")}</tr>`);}
+  return `<div class="tablewrap"><table><thead><tr><th></th><th colspan="2">1st · īnsula</th><th colspan="2">2nd m · fluvius</th><th colspan="2">2nd n · oppidum</th></tr><tr><th></th><th>sg</th><th>pl</th><th>sg</th><th>pl</th><th>sg</th><th>pl</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+}
+function cases(){
+  const u=S.cases.unlocked;
+  show(`${head("Declensions, case by case")}
+  <p class="muted">First and second declension, in the Lingua Latīna order. Score 18 of 20 to open the next case.</p>
+  <div class="stack">${CASES.map((c,i)=>`<button class="tile" data-go="caseLesson" data-arg="${i}" ${i>=u?"disabled":""}><span><span class="t">${i+1}. ${c.n}</span><br><span class="small muted">${i>=u?"Locked until the "+CASES[i-1].n.toLowerCase()+" is passed":"Best "+S.cases.best[i]+"%"}</span></span>${S.cases.best[i]>=90?`<span class="pill good">Passed</span>`:i<u?`<span class="pill now">Open</span>`:`<span class="pill">Locked</span>`}</button>`).join("")}
+   <button class="tile" data-go="mastery" ${u<=5?"disabled":""}><span><span class="t">Mastery check</span><br><span class="small muted">${u<=5?"Opens when all five cases are passed":"50 cells · 3 seconds each · 48 to pass · best "+S.cases.masteryBest+" of 50"}</span></span><span class="pill ${mastered()?"good":""}">Day ${Math.min(S.cases.masteryDays.length,3)} of 3</span></button>
+  </div>
+  <div class="card stack"><h3>Endings so far</h3>${endingsTable(Math.min(u,5)-1,-1)}</div>`,"cases");
+}
+function caseLesson(c){
+  c=+c;const C=CASES[c];
+  show(`${head(C.n,"cases")}
+  <div class="card stack"><h3>What it does</h3><p>${C.job}</p>
+   ${C.ex.map(([la,en])=>`<div class="row between"><p><span class="la" lang="la">${la}</span><br><span class="muted small">${en}</span></p>${listenBtn(la)}</div>`).join("")}</div>
+  <div class="card stack"><h3>Endings</h3>${endingsTable(c,c)}
+   <p class="small muted">Read each highlighted ending aloud on a full word: ${["a","m","n"].map(d=>{const n=NOUNS.find(x=>x.d===d);return `<span class="la" lang="la">${form(n,c,0)}, ${form(n,c,1)}</span>`;}).join(" · ")}.</p>
+   ${listenBtn(["a","m","n"].map(d=>{const n=NOUNS.find(x=>x.d===d);return form(n,c,0)+", "+form(n,c,1);}).join(". "),"Listen to these forms")}</div>
+  <button class="btn wide" data-go="caseDrill" data-arg="${c}">Drill the ${C.n.toLowerCase()}: 20 cells</button>`,"lesson");
+}
+function validCells(noun,f,u){const v=[];for(let c=0;c<u;c++)for(let n=0;n<2;n++)if(form(noun,c,n)===f)v.push([c,n]);return v;}
+function genProduce(u,focus,spec){
+  const noun=spec?NOUNS[spec.ni]:pick(NOUNS12),c=spec?spec.c:(focus!==undefined&&Math.random()<.6)?focus:rnd(u),n=spec?spec.n:rnd(2),f=form(noun,c,n);
+  const pool=[],all=[];
+  for(let cc=0;cc<5;cc++)for(let nn=0;nn<2;nn++){const g=form(noun,cc,nn);if(g!==f){if(cc<u&&!pool.includes(g))pool.push(g);if(!all.includes(g))all.push(g);}}
+  const opts=shuffle(pool).slice(0,3);for(const g of shuffle(all)){if(opts.length>=3)break;if(!opts.includes(g))opts.push(g);}
+  const options=shuffle([f,...opts]);
+  return {ask:cellName(c,n)+" of",big:noun.nom,sub:noun.en+" · "+DECL[noun.d],options,answer:options.indexOf(f),la:true,
+    why:`${cellName(c,n)} of <span class="la">${noun.nom}</span> is <span class="la"><b class=e>${f}</b></span>, ending -${END[noun.d][n][c]}.`,say:f,tag:CASES[c].n,rk:"c|"+NOUNS.indexOf(noun)+"|"+c+"|"+n};
+}
+function genParse(u,focus,spec){
+  const noun=spec?NOUNS[spec.ni]:pick(NOUNS12),c=spec?spec.c:(focus!==undefined&&Math.random()<.6)?focus:rnd(u),n=spec?spec.n:rnd(2),f=form(noun,c,n);
+  const valid=validCells(noun,f,u),bad=[];
+  for(let cc=0;cc<u;cc++)for(let nn=0;nn<2;nn++)if(form(noun,cc,nn)!==f)bad.push([cc,nn]);
+  if(!bad.length)return genProduce(u,focus,spec);
+  const right=cellName(c,n),options=shuffle([right,...sample(bad,3).map(([a,b])=>cellName(a,b))]);
+  const others=valid.filter(([a,b])=>!(a===c&&b===n)).map(([a,b])=>cellName(a,b));
+  const all=valid.map(([a,b])=>cellName(a,b)).join(", or ");
+  return {ask:"Which case and number?",big:f,sub:"from "+noun.nom+" · "+noun.en,options,answer:options.indexOf(right),long:true,
+    why:`<span class="la">${f}</span> is ${all.toLowerCase()}.`,extraOk:others.length?`Right. It can also be ${others.join(", or ").toLowerCase()}.`:"",say:f,tag:CASES[c].n,rk:"c|"+NOUNS.indexOf(noun)+"|"+c+"|"+n};
+}
+function genCells(count,u,focus){const out=[];for(let i=0;i<count;i++)out.push(i%2?genParse(u,focus):genProduce(u,focus));return shuffle(out);}
+function caseDrill(c){
+  c=+c;const u=c+1;
+  runDrill({title:CASES[c].n+" drill",back:"cases",items:genCells(20,u,c),onDone(r,t,m){
+    const p=pct(r,t),passed=r>=18;S.cases.best[c]=Math.max(S.cases.best[c],p);
+    const opened=passed&&S.cases.unlocked===c+1;if(opened)S.cases.unlocked=c+2;
+    logRun(CASES[c].n+" drill",r,t);save();
+    result({title:CASES[c].n+" drill",back:"cases",right:r,total:t,passAt:18,passed,again:"caseDrill",arg:c,
+      lines:[opened?(c<4?`The ${CASES[c+1].n.toLowerCase()} is now open.`:"All five cases passed. The mastery check is open."):""].filter(Boolean),
+      missHtml:m.map(x=>`<p>${x.why}</p>`).join("")});}});
+}
+function mastery(){
+  if(S.cases.unlocked<=5){cases();return;}
+  show(`${head("Mastery check","cases")}
+  <div class="card stack"><p>50 random cells, both directions. Each one counts only if it is right within 3 seconds. 48 of 50 passes the day.</p>
+  <p>Three passing days, on separate days, and the first and second declensions are mastered.</p>
+  <p class="muted small">Passing days so far: ${S.cases.masteryDays.length?S.cases.masteryDays.join(", "):"none"}.</p></div>
+  <button class="btn wide" id="go">Start: 50 cells</button>`,"lesson");
+  $("go").onclick=()=>runDrill({title:"Mastery check",back:"cases",items:genCells(50,5).map(x=>({...x,extraOk:""})),limitMs:3000,fast:true,onDone(r,t,m){
+    const passed=r>=48;S.cases.masteryBest=Math.max(S.cases.masteryBest,r);
+    const d=today(),isNew=passed&&!S.cases.masteryDays.includes(d);if(isNew)S.cases.masteryDays.push(d);
+    logRun("Mastery check",r,t);save();
+    const tags={};m.forEach(x=>tags[x.tag]=(tags[x.tag]||0)+1);
+    const weak=Object.entries(tags).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k}: ${v}`).join(" · ");
+    result({title:"Mastery check",back:"cases",right:r,total:t,passAt:48,passed,again:"mastery",
+      lines:[passed?(isNew?`Day ${S.cases.masteryDays.length} of 3 recorded.`:"Passed again today. Only one pass counts per day."):"",mastered()?"First and second declensions mastered.":"",weak?"Misses by case: "+weak:""].filter(Boolean),
+      missHtml:m.slice(0,12).map(x=>`<p>${x.why}</p>`).join("")});}});
+}
+
+/* ================= PATTERNS ================= */
+function patterns(){
+  const items=sample(PATTERNS,12).map(([s,o,a,w])=>mcItem(s,o,a,w,{ask:"Which word fits?",sent:s.replace("___",'<span class="muted">____</span>'),la:true,
+    full:s.replace("___",o[a]),say:s.replace("___",o[a])})).map(x=>({...x,why:`<span class="la">${x.full}</span><br>${x.why}`}));
+  runDrill({title:"Pattern spotting",back:"home",items,onDone(r,t,m){const p=pct(r,t);S.patterns.best=Math.max(S.patterns.best,p);S.patterns.rounds++;logRun("Pattern spotting",r,t);save();
+    result({title:"Pattern spotting",back:"home",right:r,total:t,passAt:Math.ceil(t*.9),passed:p>=90,again:"patterns",missHtml:m.map(x=>`<p>${x.why}</p>`).join("")});}});
+}
+
+/* ================= WORDS ================= */
+function vocabItems(list,pool){
+  return shuffle(list).map(([la,en])=>{
+    const toEn=Math.random()<.5;
+    const others=sample(pool.filter(v=>v[0]!==la&&v[1]!==en),3);
+    const options=shuffle([toEn?en:la,...others.map(v=>toEn?v[1]:v[0])]);
+    return toEn?{ask:"What does it mean?",big:la,options,answer:options.indexOf(en),long:true,key:la,say:strip(la),why:`<span class="la">${la}</span>: ${en}.`}
+               :{ask:"Which Latin word?",sub:en,options,answer:options.indexOf(la),la:true,key:la,say:strip(la),why:`${en}: <span class="la"><b class=e>${la}</b></span>.`};
+  });
+}
+function srsAnswer(it,ok){const w=S.words[it.key]||{s:0,n:0,r:0};w.n++;delete w.tap;
+  if(ok){w.r++;w.s++;w.b=Math.min((w.b||0)+1,5);}else{w.s=0;w.b=0;}
+  w.due=addDays(INT[w.b]);S.words[it.key]=w;}
+function words(){
+  const st=l=>S.words[l]||{s:0,n:0,r:0};
+  const pool=shuffle(VOCAB).sort((a,b)=>st(a[0]).s-st(b[0]).s).slice(0,15);
+  runDrill({title:"Chapter 1 words",back:"home",items:vocabItems(pool,VOCAB),onAnswer:srsAnswer,
+    onDone(r,t,m){logRun("Chapter 1 words",r,t);save();
+    result({title:"Chapter 1 words",back:"home",right:r,total:t,passAt:Math.ceil(t*.9),passed:pct(r,t)>=90,again:"words",
+      lines:[`${wordsKnown()} of ${VOCAB.length} words known. A word is known after three right answers in a row.`],missHtml:m.map(x=>`<p>${x.why}</p>`).join("")});}});
+}
+
+/* ================= DAILY SESSION ================= */
+function vocabPool(){let p=[];for(let c=1;c<=S.chapter;c++)p=p.concat(VOCAB_CH[c]||[]);return p;}
+function dueWords(){const t=today(),pool=vocabPool();
+  const tapped=pool.filter(([l])=>(S.words[l]||{}).tap);
+  const due=shuffle(pool.filter(([l])=>{const w=S.words[l];return w&&!w.tap&&w.n>0&&(w.due||"")<=t;}));
+  const unseen=pool.filter(([l])=>!(S.words[l]&&(S.words[l].n>0||S.words[l].tap)));
+  return tapped.concat(due,unseen.slice(0,8)).slice(0,15);}
+function fillItem(i){const [pre,stem,post,opts,a,c,why]=FILL[i];const order=shuffle(opts.map((o,k)=>k));
+  return {ask:"Which ending?",sent:`${pre}${stem}<span class="muted">___</span>${post}`,options:order.map(k=>"-"+opts[k]),answer:order.indexOf(a),la:true,rk:"f|"+i,say:pre+stem+opts[a]+post,tag:CASES[c].n,
+    why:`<span class="la">${pre}<b class=e>${stem}${opts[a]}</b>${post}</span><br>${why}`};}
+function noteMiss(rk){if(!rk)return;const r=S.review.find(x=>x.k===rk);if(r)r.days=[];else{S.review.unshift({k:rk,days:[]});S.review=S.review.slice(0,40);}}
+function noteRight(rk){const r=S.review.find(x=>x.k===rk);if(!r)return;const t=today();if(!r.days.includes(t))r.days.push(t);if(r.days.length>=3)S.review=S.review.filter(x=>x!==r);}
+function reviewItems(u){return S.review.slice(0,15).map(r=>{const p=r.k.split("|");
+  if(p[0]==="f")return FILL[+p[1]]?fillItem(+p[1]):null;
+  if(p[0]==="v"){const v=VERBS[+p[1]];if(!v)return null;return Math.random()<.5?vProduce(vCells(),v,p[2],+p[3]):vParse(vCells(),v,p[2],+p[3]);}
+  if(!NOUNS[+p[1]]||+p[2]>4)return null;
+  return (Math.random()<.5?genProduce:genParse)(5,undefined,{ni:+p[1],c:+p[2],n:+p[3]});}).filter(Boolean);}
+function streak(){let n=0;const d=new Date();if(!S.days.includes(fmt(d)))d.setDate(d.getDate()-1);
+  while(S.days.includes(fmt(d))){n++;d.setDate(d.getDate()-1);}return n;}
+
+/* ---- Read block ---- */
+const glossKey=t=>String(t).toLowerCase().replace(/[^\p{L}]/gu,"");
+function storiesUpTo(){return STORIES.filter(s=>s.ch<=S.chapter);}
+function pickStory(){
+  const av=storiesUpTo(),rd=id=>(S.stories[id]||{}).reads||0;
+  const fresh1=av.filter(s=>s.ch===S.chapter&&!rd(s.id));if(fresh1.length)return fresh1[0];
+  const fresh2=av.filter(s=>!rd(s.id));if(fresh2.length)return fresh2[0];
+  return av.slice().sort((a,b)=>rd(a.id)-rd(b.id)||String((S.stories[a.id]||{}).last).localeCompare(String((S.stories[b.id]||{}).last)))[0];
+}
+function readBlock(next){
+  const s=pickStory(),rec=S.stories[s.id]||{reads:0,best:0},tapped=new Set();
+  const body=s.text.split(/(\s+)/).map(t=>/^\s+$/.test(t)||!t?t:`<span class="w" data-w="${esc(t)}">${t}</span>`).join("");
+  show(`${head("Daily 1 of 3: Read")}
+   <p class="muted">Read it aloud for meaning, in Latin. Tap any word you are unsure of: it is glossed here and goes into today's review.</p>
+   <div class="card stack"><h3><span lang="la">${s.title}</span> · Chapter ${s.ch}${rec.reads?" · read "+rec.reads+" time"+(rec.reads===1?"":"s")+" before":""}</h3>
+    <p id="story" lang="la">${body}</p>
+    ${s.gen||s.ch<=2?`<p class="small muted">Written for this app, not by a native Latinist. If something disagrees with your book, the book wins.</p>`:""}
+    <p class="small muted">For a voice to copy, use the human recordings under Listening.</p></div>
+   <p id="gl" class="why ok" hidden></p>
+   <button class="btn wide" id="qs">Questions in Latin: ${s.qs.length}</button>`,"read");
+  $("story").onclick=e=>{const w=e.target.closest(".w");if(!w)return;w.classList.add("on");
+    const k=glossKey(w.dataset.w),g=GLOSS[k],gl=$("gl");gl.hidden=false;
+    gl.innerHTML=g?`<span class="la" lang="la"><b class=e>${w.dataset.w.replace(/[.,:;?!‘’]/g,"")}</b></span>: ${g[1]}`:`<span class="la">${w.dataset.w}</span>: no gloss yet. Check the chapter's margin notes.`;
+    if(g&&g[0])tapped.add(g[0]);if(S.speak)speak(w.dataset.w.replace(/[.,:;?!‘’]/g,""));};
+  $("qs").onclick=()=>{
+    const pool={};vocabPool().forEach(v=>{pool[head1(v[0])]=v[0];});
+    tapped.forEach(l=>{const key=pool[head1(l)];if(key){const w=S.words[key]||{s:0,n:0,r:0};w.tap=1;S.words[key]=w;}});
+    const items=s.qs.map(([q,o,a,w])=>mcItem(q,o,a,w,{ask:"Answer in Latin. Say it aloud.",sent:q,la:true,long:true,say:o[a],
+      why:`<span class="la">${w}</span>`}));
+    runDrill({title:"Daily 1 of 3: Read",back:"home",items,onDone(r,t){
+      const R=S.stories[s.id]||{reads:0,best:0};R.reads++;R.last=today();R.best=Math.max(R.best||0,r);S.stories[s.id]=R;
+      logRun("Story: "+s.title,r,t);save();bookCheck(()=>next(["Read",r,t]));}});
+  };
+}
+function bookCheck(next){
+  const did=S.book.includes(today());
+  show(`${head("Read from the book")}
+   <div class="card stack"><p>The rest of the reading block: reread the current chapter, or one of its companion stories, from the book with the recording. About 8 minutes, for meaning.</p>
+   ${did?`<p class="muted small">Already logged today.</p>`:""}</div>
+   <div class="row"><button class="btn" id="yes" style="flex:1">${did?"Continue":"Done it"}</button>${did?"":`<button class="btn ghost" id="no">Not today</button>`}</div>`,"lesson");
+  $("yes").onclick=()=>{if(!did){S.book.push(today());S.book=S.book.slice(-400);save();}next();};
+  if(!did)$("no").onclick=next;
+}
+
+/* ---- Review block ---- */
+function dueCards(){const t=today(),out=[];
+  STORIES.forEach(s=>{if(!((S.stories[s.id]||{}).reads))return;
+    s.cards.forEach((c,i)=>{const k="s|"+s.id+"|"+i,r=S.cards[k];if(!r||(r.due||"")<=t)out.push({s,i,k,due:r?r.due:""});});});
+  return out.sort((a,b)=>String(a.due).localeCompare(String(b.due)));}
+function cardItem({s,i,k}){const [sent,o,a,w]=s.cards[i];const hl=sent.replace(/\[(.+?)\]/,"<b class=e>$1</b>");
+  return mcItem("",o,a,`<span class="la">${hl}</span><br>${w}`,{ask:"What does the marked word mean here?",sent:hl,long:true,key:k,kind:"card",say:sent.replace(/[\[\]]/g,"")});}
+function cardAnswer(it,ok){const c=S.cards[it.key]||{b:0,n:0};c.n++;c.b=ok?Math.min(c.b+1,5):0;c.due=addDays(ok?INT[c.b]:1);S.cards[it.key]=c;}
+function reviewCount(){return Math.min(dueCards().length,4)+Math.min(S.review.length,6)+Math.min(dueWords().length,6);}
+function reviewBlockItems(){
+  const u=Math.min(S.cases.unlocked,5);
+  const cards=dueCards().slice(0,S.cfg.cards).map(cardItem);
+  const miss=reviewItems(u).slice(0,S.cfg.misses).map(x=>({...x,kind:"miss"}));
+  const words=vocabItems(dueWords().slice(0,S.cfg.words),vocabPool()).map(x=>({...x,kind:"vocab"}));
+  return cards.concat(miss,words);}
+function reviewAnswer(it,ok){if(it.kind==="card")cardAnswer(it,ok);else if(it.kind==="vocab")srsAnswer(it,ok);else ok?noteRight(it.rk):noteMiss(it.rk);}
+
+/* ---- Forms block: only what the chapters so far introduce ---- */
+function chCells(){const a=[];for(let c=1;c<=S.chapter;c++)(CHCELLS[c]||[]).forEach(x=>a.push(x));return a;}
+function chNouns(){let d=[];for(let c=1;c<=S.chapter;c++)d=d.concat(CHDECL[c]||[]);return NOUNS.filter(x=>d.includes(x.d));}
+function nounsFocus(){const d=CHDECL[S.chapter];return d?NOUNS.filter(x=>d.includes(x.d)):null;}
+function chProduce(all,[c,n],noun){
+  noun=noun||pick(chNouns());const f=form(noun,c,n),pool=[],every=[];
+  all.forEach(([cc,nn])=>{const g=form(noun,cc,nn);if(g!==f&&!pool.includes(g))pool.push(g);});
+  for(let cc=0;cc<5;cc++)for(let nn=0;nn<2;nn++){const g=form(noun,cc,nn);if(g!==f&&!every.includes(g))every.push(g);}
+  const opts=shuffle(pool).slice(0,3);for(const g of shuffle(every)){if(opts.length>=3)break;if(!opts.includes(g))opts.push(g);}
+  const options=shuffle([f,...opts]);
+  return {ask:cellName(c,n)+" of",big:noun.nom,sub:noun.en+" · "+DECL[noun.d],options,answer:options.indexOf(f),la:true,
+    why:`${cellName(c,n)} of <span class="la">${noun.nom}</span> is <span class="la"><b class=e>${f}</b></span>.`,say:f,tag:CASES[c].n,rk:"c|"+NOUNS.indexOf(noun)+"|"+c+"|"+n};
+}
+function chParse(all,[c,n],noun){
+  noun=noun||pick(chNouns());const f=form(noun,c,n);
+  const valid=all.filter(([a,b])=>form(noun,a,b)===f),bad=all.filter(([a,b])=>form(noun,a,b)!==f);
+  if(!bad.length)return chProduce(all,[c,n],noun);
+  const right=cellName(c,n),options=shuffle([right,...sample(bad,3).map(([a,b])=>cellName(a,b))]);
+  return {ask:"Which case and number?",big:f,sub:"from "+noun.nom+" · "+noun.en,options,answer:options.indexOf(right),long:true,
+    why:`<span class="la">${f}</span> is ${valid.map(([a,b])=>cellName(a,b)).join(", or ").toLowerCase()}.`,say:f,tag:CASES[c].n,rk:"c|"+NOUNS.indexOf(noun)+"|"+c+"|"+n};
+}
+/* verb cells: [tense, person, verbIndex] learned so far */
+function vCells(upto){upto=upto||S.chapter;const out=[];for(let c=1;c<=upto;c++)(VCH[c]||[]).forEach(([t,ps,vs])=>vs.forEach(vi=>ps.forEach(k=>{if(vform(VERBS[vi],t,k))out.push([t,k,vi]);})));return out;}
+const vName=(t,k)=>TENSES[t]+", "+PERS[k];
+function vProduce(cells,v,t,k){
+  const vi=VERBS.indexOf(v),f=vform(v,t,k),mine=cells.filter(x=>x[2]===vi);
+  const pool=[];mine.forEach(([tt,kk])=>{const g=vform(v,tt,kk);if(g&&g!==f&&!pool.includes(g))pool.push(g);});
+  const every=[];Object.keys(TENSES).forEach(tt=>ALL6.forEach(kk=>{const g=vform(v,tt,kk);if(g&&g!==f&&!every.includes(g))every.push(g);}));
+  const opts=shuffle(pool).slice(0,3);for(const g of shuffle(every)){if(opts.length>=3)break;if(!opts.includes(g))opts.push(g);}
+  const options=shuffle([f,...opts]);
+  return {ask:vName(t,k)+" of",big:v.p,sub:"to "+v.en,options,answer:options.indexOf(f),la:true,why:`${vName(t,k)} of <span class="la">${v.p}</span> is <span class="la"><b class=e>${f}</b></span>.`,say:f,tag:TENSES[t],rk:"v|"+vi+"|"+t+"|"+k};
+}
+function vParse(cells,v,t,k){
+  const vi=VERBS.indexOf(v),f=vform(v,t,k),mine=cells.filter(x=>x[2]===vi);
+  const valid=mine.filter(([tt,kk])=>vform(v,tt,kk)===f),bad=mine.filter(([tt,kk])=>vform(v,tt,kk)!==f);
+  if(!bad.length)return vProduce(cells,v,t,k);
+  const right=vName(t,k),opts=[];for(const [tt,kk] of shuffle(bad)){const nm=vName(tt,kk);if(!opts.includes(nm))opts.push(nm);if(opts.length>=3)break;}
+  const options=shuffle([right,...opts]);
+  return {ask:"Which tense and person?",big:f,sub:"from "+v.p+" · "+v.en,options,answer:options.indexOf(right),long:true,why:`<span class="la">${f}</span> is ${valid.map(([tt,kk])=>vName(tt,kk)).join(", or ").toLowerCase()}.`,say:f,tag:TENSES[t],rk:"v|"+vi+"|"+t+"|"+k};
+}
+function formItems(count){
+  const all=chCells(),cur=CHCELLS[S.chapter],foc=nounsFocus(),vc=vCells(),vnew=(VCH[S.chapter]||[]).length?vCells().filter(x=>!vCells(S.chapter-1).some(y=>y[0]===x[0]&&y[1]===x[1]&&y[2]===x[2])):[];
+  const verbShare=vc.length?(vnew.length?.6:.35):0,out=[];
+  for(let i=0;i<count;i++){
+    if(Math.random()<verbShare){const [t,k,vi]=(vnew.length&&Math.random()<.6)?pick(vnew):pick(vc);out.push((i%2?vParse:vProduce)(vc,VERBS[vi],t,k));continue;}
+    const fresh=S.chapter>1&&Math.random()<.6;const cell=fresh&&cur?pick(cur):pick(all);const noun=fresh&&foc?pick(foc):null;
+    out.push(i%2?chParse(all,cell,noun):chProduce(all,cell,noun));}
+  return shuffle(out).map(x=>({...x,extraOk:""}));}
+
+/* ---- Daily session ---- */
+function daily(){
+  const t0=Date.now(),res=[];let k=0;
+  function block(name,items,opt,next){if(!items.length){next([name,0,0]);return;}
+    runDrill({title:`Daily ${k} of 3: ${name}`,back:"home",items,...opt,onDone(r,t){save();next([name,r,t]);}});}
+  const steps=[
+    next=>readBlock(next),
+    next=>block("Review",reviewBlockItems(),{onAnswer:reviewAnswer},next),
+    next=>block("Forms",formItems(S.cfg.forms),{limitMs:S.cfg.secs*1000,fast:true,onAnswer:(it,ok)=>{if(!ok)noteMiss(it.rk);}},next)
+  ];
+  (function step(){if(k>=steps.length)return done();const f=steps[k];k++;f(row=>{res.push(row);step();});})();
+  function done(){
+    const d=today();if(!S.days.includes(d))S.days.push(d);S.days=S.days.slice(-400);
+    const R=res.reduce((a,x)=>a+x[1],0),T=res.reduce((a,x)=>a+x[2],0),mins=Math.max(1,Math.round((Date.now()-t0)/60000));
+    logRun("Daily session",R,T);save();
+    show(`${head("Daily session done")}
+     <div class="card stack"><p class="score">${R}<span class="muted" style="font-size:.5em"> / ${T}</span></p>
+      <p style="text-align:center" class="muted small">${mins} min · streak ${streak()} day${streak()===1?"":"s"}${S.book.includes(d)?" · book reading logged":""}</p>
+      <div class="tablewrap"><table><tbody>${res.map(([n,r,t])=>`<tr><th>${n}</th><td>${t?r+" of "+t:"Nothing due"}</td><td>${t?pct(r,t)+"%":""}</td></tr>`).join("")}</tbody></table></div>
+      <p class="small muted">Misses come back in review until they are right on three separate days. Story sentences come back on a spaced schedule.</p></div>
+     <button class="btn wide" data-go="home">Done</button>`,"result");
+  }
+}
+function setChapter(d){S.chapter=Math.min(Math.max(S.chapter+(+d),1),MAXCH);save();home();}
+
+/* ================= REPORT ================= */
+function report(){
+  const weak=VOCAB.filter(([l])=>{const w=S.words[l];return w&&w.n>=2&&w.r/w.n<.7;}).map(v=>v[0]);
+  const txt=[`Latin Mastery app progress, ${today()}`,
+   `Current chapter: ${S.chapter}. Daily sessions: ${S.days.length}, streak ${streak()}. In review: ${S.review.length}.`,
+   `Sounds check best: ${S.sounds.quizBest}%. Stress drill best: ${S.sounds.stressBest}%.`,
+   `Cases open: ${Math.min(S.cases.unlocked,5)} of 5. Best: ${CASES.map((c,i)=>c.n.slice(0,3)+" "+S.cases.best[i]+"%").join(", ")}.`,
+   `Mastery check: best ${S.cases.masteryBest}/50. Passing days: ${S.cases.masteryDays.join(", ")||"none"}.`,
+   `Pattern spotting best: ${S.patterns.best}% over ${S.patterns.rounds} rounds.`,
+   `Stories read: ${STORIES.map(x=>x.title+" "+((S.stories[x.id]||{}).reads||0)+"x").join(", ")}. Book reading logged on ${S.book.length} day${S.book.length===1?"":"s"}.`,
+   `Chapter 1 words known: ${wordsKnown()}/${VOCAB.length}.${weak.length?" Weak: "+weak.join(", ")+".":""}`,
+   `Recent runs: ${S.log.slice(0,8).map(l=>`${l.d} ${l.type} ${l.score}/${l.total}`).join("; ")||"none"}.`].join("\n");
+  show(`${head("Progress report")}
+  <p class="muted">Copy this into the Working Brain doc or a tutor session.</p>
+  <textarea id="rep" readonly>${txt}</textarea>
+  <div class="row"><button class="btn" id="copy">Copy report</button><span class="small muted" id="copied"></span></div>`,"report");
+  $("copy").onclick=async()=>{try{await navigator.clipboard.writeText(txt);$("copied").textContent="Copied.";}catch(e){$("rep").select();$("copied").textContent="Select the text and copy it.";}};
+}
+
+/* ================= LISTENING ================= */
+const RES=[
+ ["Aesop's fables, read by Justin Slocum Bailey","Free download. Restored classical pronunciation. Fables 1–80 as zip files: download once at home, then play offline from your phone's files.","https://indwellinglanguage.com/latin-media/latin-audio/fables/","Offline"],
+ ["Latin Audio Archive, read by Daniel Pettersson","Short readings with transcripts, downloadable. Start with the easier ones from Hardy's reader.","https://latinitium.com/latin-audio-archive/","Offline"],
+ ["Lingua Latina Comprehensibilis, Luke Ranieri","Free beginner course on YouTube, spoken entirely in Latin, restored classical. Lesson 1A first.","https://www.youtube.com/watch?v=j7hd799IznU","Online"],
+ ["Legentibus beginner stories","Free beginner stories in the Legentibus app by Latinitium.","https://latinitium.com/legentibus/","Online"]
+];
+function audio(){
+  show(`${head("Listening")}
+   <p class="muted">Human voices to copy: every recording here is by a careful speaker of restored classical Latin. The app's own stories have no audio on purpose, so your ear trains only on real Latinists.</p>
+   <div class="stack">${RES.map(([t,d,u,m])=>`<a class="tile" href="${u}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span><span class="t">${t}</span><br><span class="small muted">${d}</span></span><span class="pill ${m==="Offline"?"good":""}">${m}</span></a>`).join("")}</div>`,"audio");
+}
+
+/* ================= SETTINGS ================= */
+const CFG=[["cards","Story sentence cards in review",0,10],["misses","Earlier misses in review",0,15],["words","Words in review",0,15],["forms","Timed form cells",5,50],["secs","Seconds per form cell",2,8]];
+function settings(){
+  show(`${head("Settings and backup")}
+   <div class="card stack"><h3>Daily session</h3>
+    ${CFG.map(([k,l,mn,mx])=>`<div class="row between"><span>${l}</span><span class="row"><button class="btn ghost sm" data-k="${k}" data-d="-1" ${S.cfg[k]<=mn?"disabled":""}>−</button><b style="min-width:2ch;text-align:center">${S.cfg[k]}</b><button class="btn ghost sm" data-k="${k}" data-d="1" ${S.cfg[k]>=mx?"disabled":""}>+</button></span></div>`).join("")}
+    <button class="btn ghost sm" id="defaults">Restore research defaults</button></div>
+   <div class="card stack"><h3>Reminders</h3><p class="small">Installed web apps can't reliably fire scheduled reminders on Android without a server. Set a daily alarm or calendar reminder on your phone instead.</p></div>
+   <div class="card stack"><h3>Backup</h3><p class="small">Your progress lives only on this phone. Save a backup file now and then, and after any big milestone.</p>
+    <div class="row"><button class="btn" id="exp">Save backup file</button><label class="btn ghost" style="display:inline-flex;align-items:center">Restore from file<input type="file" id="imp" accept="application/json,.json" hidden></label></div>
+    <p class="small muted" id="bk"></p></div>
+   <div class="card stack"><h3>Start over</h3><p class="small">Erase all progress on this phone. Save a backup first if you might want it back.</p><button class="btn ghost" id="wipe">Erase progress</button><p class="small muted" id="wp"></p></div>`,"settings");
+  app.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const [,,mn,mx]=CFG.find(c=>c[0]===b.dataset.k);S.cfg[b.dataset.k]=Math.min(mx,Math.max(mn,S.cfg[b.dataset.k]+(+b.dataset.d)));save();settings();});
+  $("defaults").onclick=()=>{S.cfg={...fresh().cfg};save();settings();};
+  $("exp").onclick=()=>{const blob=new Blob([JSON.stringify(S)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="latin-backup-"+today()+".json";document.body.appendChild(a);a.click();a.remove();$("bk").textContent="Saved to your Downloads.";};
+  $("imp").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(!o||typeof o!=="object"||!o.cases)throw 0;S=merge(o);save();$("bk").textContent="Restored.";}catch(err){$("bk").textContent="That file isn't a Latin app backup.";}};
+  let armed=false;$("wipe").onclick=()=>{if(!armed){armed=true;$("wipe").textContent="Tap again to erase";$("wp").textContent="This cannot be undone.";return;}S=fresh();save();home();};
+}
+
+/* ================= ROUTER ================= */
+const ROUTES={home,audio,settings,toggleSpeak,daily,setChapter,sounds,soundsLesson,soundsQuiz,stress,cases,caseLesson,caseDrill,mastery,patterns,words,report};
+function go(name,arg){(ROUTES[name]||home)(arg===""?undefined:arg);}
+home();
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script>
+</body>
+</html>

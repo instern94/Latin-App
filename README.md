@@ -1,3 +1,9 @@
-# Latin Mastery
+# Latin-App
 
-Offline study app for Lingua Latina per se Illustrata: Familia Romana. Installable web app (PWA). Progress stays on the device.
+Three offline study and training apps. Each is an installable web app (PWA) with its own address, icon and offline cache. Progress stays on the device.
+
+- `latin/`: Latin Mastery, reading and drills for Lingua Latina per se Illustrata: Familia Romana.
+- `faria/`: Faria Curriculum.
+- `fitness/`: Workout Log.
+
+The root page links to all three. Bump `VERSION` in an app's `sw.js` on every change so phones pick up the update.
