@@ -6,4 +6,4 @@ Three offline study and training apps. Each is an installable web app (PWA) with
 - `faria/`: Faria Curriculum.
 - `fitness/`: Workout Log.
 
-The root page links to all three. Bump `VERSION` in an app's `sw.js` on every change so phones pick up the update.
+The root address redirects to latin/. Bump `VERSION` in an app's `sw.js` on every change so phones pick up the update.
