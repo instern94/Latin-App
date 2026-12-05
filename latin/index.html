@@ -846,15 +846,19 @@ function report(){
 
 /* ================= LISTENING ================= */
 const RES=[
- ["Aesop's fables, read by Justin Slocum Bailey","Free download. Restored classical pronunciation. Fables 1–80 as zip files: download once at home, then play offline from your phone's files.","https://indwellinglanguage.com/latin-media/latin-audio/fables/","Offline"],
+ ["Latin fables (Mille Fabulae et Una), read by Justin Slocum Bailey","Free download. The page has two sets: take only the LEFT column, the zips labelled “Classical Pronunciation” (samples marked C). Skip the right column, which is ecclesiastical. Fables 1–80: download once at home, then play offline from your phone's files.","https://indwellinglanguage.com/latin-media/latin-audio/fables/","Offline"],
  ["Latin Audio Archive, read by Daniel Pettersson","Short readings with transcripts, downloadable. Start with the easier ones from Hardy's reader.","https://latinitium.com/latin-audio-archive/","Offline"],
- ["Lingua Latina Comprehensibilis, Luke Ranieri","Free beginner course on YouTube, spoken entirely in Latin, restored classical. Lesson 1A first.","https://www.youtube.com/watch?v=j7hd799IznU","Online"],
  ["Legentibus beginner stories","Free beginner stories in the Legentibus app by Latinitium.","https://latinitium.com/legentibus/","Online"]
 ];
+const LLC=[["1A","Greetings","j7hd799IznU"],["1B","Do you speak Latin?","bbAj8SpqLK0"],["1C","The Roman Empire","UQCo7_YAn_M"],["2A","Family; the genitive","1CDWIt6jn20"],["2B","Counting; genitive plural","rWj77VoWVgo"],["3","Nominative and accusative; verbs","pxPEDnA8Ecw"],
+ ["Extra","Basic colors","pp2QtmIXuGo"],["Extra","Black and white","rrVO5yUUEOI"],["Extra","Fruit","PGB3zQcsLik"],["Extra","Meat","enhny94xckM"],["Extra","Duck anatomy","meNZPGV9XY4"]];
 function audio(){
   show(`${head("Listening")}
-   <p class="muted">Human voices to copy: every recording here is by a careful speaker of restored classical Latin. The app's own stories have no audio on purpose, so your ear trains only on real Latinists.</p>
-   <div class="stack">${RES.map(([t,d,u,m])=>`<a class="tile" href="${u}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span><span class="t">${t}</span><br><span class="small muted">${d}</span></span><span class="pill ${m==="Offline"?"good":""}">${m}</span></a>`).join("")}</div>`,"audio");
+   <p class="muted">Human voices to copy: every recording here is by a careful speaker of restored classical Latin (for Bailey, use the classical set only). The app's own stories have no audio on purpose, so your ear trains only on real Latinists.</p>
+   <div class="stack">${RES.map(([t,d,u,m])=>`<a class="tile" href="${u}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span><span class="t">${t}</span><br><span class="small muted">${d}</span></span><span class="pill ${m==="Offline"?"good":""}">${m}</span></a>`).join("")}</div>
+   <h3>Lingua Latina Comprehensibilis · Luke Ranieri</h3>
+   <p class="small muted">Free YouTube lessons, spoken entirely in Latin, restored classical. Online only. Watch the numbered lessons in order; the extras fit in anywhere.</p>
+   <div class="stack">${LLC.map(([n,t,v])=>`<a class="tile" href="https://www.youtube.com/watch?v=${v}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span><span class="t">${n==="Extra"?"":"Lesson "+n+": "}${t}</span></span><span class="pill">${n==="Extra"?"Extra":"Online"}</span></a>`).join("")}</div>`,"audio");
 }
 
 /* ================= SETTINGS ================= */
