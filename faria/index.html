@@ -156,5 +156,5 @@ function settings(){show(`${head("Backup")}<div class="card stack"><p class="sma
  $("imp").onchange=async e=>{try{const o=JSON.parse(await e.target.files[0].text());if(!o.recall)throw 0;S={...fresh(),...o};save();$("bk").textContent="Restored.";}catch(x){$("bk").textContent="That isn't a Faria backup.";}};}
 const R={home,unitStep,drive,reading,toggleRead,recall,write,toggleApply,toggleGate,examiner,settings};
 home();
-if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!done){done=true;location.reload();}});window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}));}
 </script></body></html>
