@@ -157,7 +157,10 @@ function home(){if(S.active)return workout();const ph=PHASES[S.phase],nt=nextTem
  <h3>Other sessions</h3><div class="stack">${Object.keys(S.templates).filter(t=>t!==nt).map(t=>`<button class="tile" data-go="start" data-arg="${esc(t)}"><span class="t">${esc(t)}</span><span class="pill">Start</span></button>`).join("")}</div>
  <h3>More</h3><div class="stack"><button class="tile" data-go="history"><span><span class="t">History</span><br><span class="small muted">${S.sessions.length} sessions logged</span></span><span class="pill">Open</span></button>
  <button class="tile" data-go="progress"><span><span class="t">Progress by lift</span><br><span class="small muted">Best sets and estimated 1-rep max over time</span></span><span class="pill">Open</span></button>
- <button class="tile" data-go="plan"><span><span class="t">Plan and settings</span><br><span class="small muted">Phase, sessions, rep ranges, deloads, backup</span></span><span class="pill">Open</span></button></div>`);}
+ <button class="tile" data-go="plan"><span><span class="t">Plan and settings</span><br><span class="small muted">Phase, sessions, rep ranges, deloads, backup</span></span><span class="pill">Open</span></button>
+ <label class="tile" style="cursor:pointer"><span><span class="t">Import sessions</span><br><span class="small muted" id="hk">Add a session file from Claude to your log</span></span><span class="pill">Choose file</span><input type="file" id="himp" hidden></label></div>`);
+ $("himp").onchange=async e=>{try{const o=JSON.parse(await e.target.files[0].text());if(!o.sessions||!o.importOnly)throw 0;const have=new Set(S.sessions.map(x=>x.date));const add=o.sessions.filter(x=>!have.has(x.date));S.sessions=[...S.sessions,...add].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);S.custom={...(o.custom||{}),...S.custom};save();home();alertMsg("Added "+add.length+" session"+(add.length===1?"":"s")+".");}catch(x){$("hk").textContent="That isn't a session file from Claude.";}};}
+function alertMsg(t){const el=$("hk");if(el)el.textContent=t;}
 function start(t){S.active={tpl:t,date:today(),t0:Date.now(),ex:S.templates[t].map(n=>({name:n,sets:[]}))};save();workout();}
 let timer=null;
 function rest(sec){clearInterval(timer);const end=Date.now()+sec*1000;const el=$("rest");if(!el)return;
